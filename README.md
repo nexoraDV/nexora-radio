@@ -97,7 +97,7 @@ ssh root@TV_IP
 luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/radio.ipk","subscribe":true}'
 ```
 
-6. Wait until you see `installed`, press Ctrl+C, then restart the TV.
+6. Wait until you see `installed`, close the terminal app, then restart the TV.
 
 Answer `yes` if you're asked about the TV's fingerprint. The default password is `alpine`; nothing shows on screen while you type it. If you added an SSH key to the TV, that password no longer works and you need the key on your phone.
 
