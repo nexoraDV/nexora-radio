@@ -106,7 +106,22 @@
     "Aan": "On",
     "Uit": "Off",
     "Zenders: radio-browser.info": "Stations: radio-browser.info",
-    "Versie {x}": "Version {x}"
+    "Versie {x}": "Version {x}",
+    "Scan met je telefoon om dit nummer te zoeken in {x}.": "Scan with your phone to find this song in {x}.",
+    "QR-code bij nummers opent": "Song QR code opens",
+    "Volgorde wijzigen": "Change order",
+    "Eigen zender toevoegen": "Add your own station",
+    "Klaar": "Done",
+    "Druk op OK bij een zender, verplaats hem met de pijltjes en druk weer op OK.": "Press OK on a station, move it with the arrows, then press OK again.",
+    "Eigen zender": "Own station",
+    "Eigen zender wijzigen": "Edit your station",
+    "Vul het streamadres in. Dat vind je vaak op de website van de zender.": "Enter the stream address. You can often find it on the station's website.",
+    "Streamadres, bijvoorbeeld https://voorbeeld.nl/radio.mp3": "Stream address, for example https://example.com/radio.mp3",
+    "Naam van de zender": "Station name",
+    "Bewaren en afspelen": "Save and play",
+    "Dit adres klopt niet. Controleer of je het helemaal hebt overgenomen.": "This address isn't valid. Check that you copied all of it.",
+    "Wijzigen": "Edit",
+    "Verwijderen": "Remove"
   };
   function _(k, x) { var t = taal === 'nl' ? k : EN[k] || k; return x == null ? t : t.replace('{x}', function () { return x; }); }
   var favs = load('favs', []), recent = load('recent', []);
@@ -244,8 +259,9 @@
     if (withCountry && s.cc) p.push(cname(s.cc));
     var tag = s.tags.split(',')[0].trim(); if (tag) p.push(tag);
     if (s.br > 0 && s.br < 2000) p.push(s.br + ' kbps');
-    return p.join(', ') || s.codec;
+    return p.join(', ') || s.codec || (s.eigen ? _('Eigen zender') : '');
   }
+  function veld() { var a = document.activeElement; return a && a.tagName === 'INPUT' ? a : null; } /* the text field being typed in */
   function isFav(s) { return favs.some(function (f) { return f.id === s.id; }); }
   var toastT;
   function toast(t) { $('toast').textContent = t; $('toast').className = 'show'; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').className = ''; }, 2600); }
@@ -335,7 +351,7 @@
     $('mini').className = (zone === 'top' && tabI === TABS.length ? 'foc' : '') + (miniKan() ? '' : ' weg');
     if (fr && rows.length - rows.indexOf(fr) < 6 && scr.more) scr.more();
   }
-  function tabVan(k) { return k === 'land' ? 'landen' : k === 'kies' || k === 'stijl' ? 'inst' : k; }
+  function tabVan(k) { return k === 'land' ? 'landen' : k === 'kies' || k === 'stijl' ? 'inst' : k === 'eigen' ? 'fav' : k; }
   function zijFavs() { return stijl === 'speler' ? favs.slice(0, 5) : []; }
   function zijkant() {
     var b = $('zijfav'), l = zijFavs(), k = l.map(function (f) { return f.id; }).join() + taal;
@@ -349,9 +365,9 @@
   function go(k, arg) {
     if (scr.k === 'landen' && fr) memo.landen = fr && rows.indexOf(fr) * COLS + fr.i;
     if (scr.ctl) scr.ctl.abort();
-    scr = { k: k, ctl: new AbortController(), eerste: k === 'stijl' && arg }; fr = null; message(''); $('q') && $('q').blur(); setRows([]); zone = 'body'; var bd = $('body'); bd.classList.remove('komt'); void bd.offsetWidth; bd.classList.add('komt');
+    scr = { k: k, ctl: new AbortController(), eerste: k === 'stijl' && arg }; fr = null; message(''); document.body.classList.remove('sorteer'); if (veld()) veld().blur(); setRows([]); zone = 'body'; var bd = $('body'); bd.classList.remove('komt'); void bd.offsetWidth; bd.classList.add('komt');
     tabI = Math.max(0, TABS.findIndex(function (t) { return t[0] === tabVan(k); }));
-    ({ home: home, kies: function () { countries(true); }, inst: instellingen, stijl: stijlScherm, nrs: nummersScherm, landen: function () { countries(false); }, land: land, fav: favorites, zoek: searchScreen })[k](arg);
+    ({ home: home, kies: function () { countries(true); }, inst: instellingen, stijl: stijlScherm, nrs: nummersScherm, landen: function () { countries(false); }, land: land, fav: favorites, eigen: eigenScherm, zoek: searchScreen })[k](arg);
   }
   function find(q, sc) {
     return api('stations/search?hidebroken=true&' + q, sc.ctl.signal).then(function (l) {
@@ -386,10 +402,18 @@
   function nrRij(titel, items) {
     return { title: titel, h: titel ? RT : RG, n: items.length, i: 0, x: 0, nr: items, strip: !!titel && items.length > COLS, make: function (i) { return nrTegel(items[i]); }, ok: function (i) { nrPopup(items[i]); } };
   }
+  /* QR code: opens a search for the song on the phone */
+  var DIENSTEN = [['Spotify', 'https://open.spotify.com/search/'], ['Apple Music', 'https://music.apple.com/search?term='], ['YouTube Music', 'https://music.youtube.com/search?q=']], qrI = Math.min(load('qr', 0), DIENSTEN.length - 1);
+  function qr(n) {
+    var t = (n.a + ' ' + n.t).replace(/\s+/g, ' ').trim(), m = null; while (t && !m) { try { m = NexoraQR(DIENSTEN[qrI][1] + encodeURIComponent(t)); } catch (e) {} if (!m) t = t.slice(0, -1); }
+    if (!m) return null; var c = document.createElement('canvas'), w = m.length + 8, k = Math.max(6, Math.ceil(720 / w)), x; c.width = c.height = w * k; x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w * k, w * k); x.fillStyle = '#000'; m.forEach(function (r, i) { r.forEach(function (b, j) { if (b) x.fillRect((j + 4) * k, (i + 4) * k, k, k); }); }); return c;
+  }
   function nrPopup(n) {
-    popup({ titel: n.t, sub: n.a, tekst: _('Gehoord op {x}', n.z.name) + ', ' + wanneer(n.d), hoes: n.u, knoppen: [
+    var speelt = want && cur && cur.id === n.z.id, code = qr(n);
+    popup({ titel: n.t, sub: n.a, tekst: _('Gehoord op {x}', n.z.name) + ', ' + wanneer(n.d) + (code ? '\n\n' + _('Scan met je telefoon om dit nummer te zoeken in {x}.', DIENSTEN[qrI][0]) : ''), hoes: n.u, qr: code, knoppen: [
       [_(isBewaard(n) ? 'Niet meer bewaren' : 'Nummer bewaren'), function () { popDicht(); bewaar(n); }],
-      [_('Zender afspelen'), function () { popDicht(); if (!want || !cur || cur.id !== n.z.id) play(n.z, [n.z]); }], [_('Sluiten'), popDicht]] });
+      speelt ? null : [_('Zender afspelen'), function () { popDicht(); play(n.z, [n.z]); }], [_('Sluiten'), popDicht]].filter(Boolean) });
   }
   function nummersScherm() {
     var sc = scr, soort = load('nrsoort', 0), kop = { h: 104, n: 2, i: soort, build: function (d) {
@@ -532,9 +556,54 @@
     fr = chips; zone = 'body'; run();
   }
   function favorites() {
-    var r = gridRows(favs.slice(), true); message(r.length ? '' : _('Nog geen favorieten. Houd OK ingedrukt op een zender om hem hier te bewaren.'));
-    scr.draw = function () { var i = rows.indexOf(fr), c = fr ? fr.i : 0, a = gridRows(favs.slice(), true); message(a.length ? '' : _('Nog geen favorieten.')); fr = a[Math.max(0, Math.min(i, a.length - 1))] || null; if (fr) fr.i = Math.min(c, fr.n - 1); setRows(a); };
-    if (!r.length) zone = 'top'; setRows(r);
+    var sc = scr, kaart = {}, kop = { h: 104, i: 0 };
+    kop.build = function (d) {
+      var w = el('chips'); d.appendChild(w); kop.l = sc.sorteer ? ['Klaar'] : favs.length > 1 ? ['Eigen zender toevoegen', 'Volgorde wijzigen'] : ['Eigen zender toevoegen'];
+      var e = kop.l.map(function (t) { var p = pill('', _(t)); w.appendChild(p); return p; }); if (sc.sorteer) w.appendChild(el('hint', _('Druk op OK bij een zender, verplaats hem met de pijltjes en druk weer op OK.'))); return e;
+    };
+    kop.ok = function (i) { if (kop.l[i] === 'Eigen zender toevoegen') return go('eigen'); sc.sorteer = !sc.sorteer; sc.pak = null; toon(sc.sorteer ? favs[0].id : null); };
+    function rij(items) {
+      var r = stationRow('', items, favs, true), maak = r.make; r.make = function (i) { var s = items[i]; return kaart[s.id] || (kaart[s.id] = maak(i)); };
+      if (sc.sorteer) { r.st = null; r.ok = function (i) { var id = items[i].id, p = sc.pak; if (p && p !== id) verzet(p, favs.findIndex(function (f) { return f.id === id; })); sc.pak = p ? null : id; toon(p || id); }; } return r;
+    }
+    function toon(id) { /* focus on station id, or stay in the same place */
+      var i = rows.indexOf(fr), c = fr ? fr.i : 0, r = [kop]; kop.n = sc.sorteer || favs.length < 2 ? 1 : 2; if (kop.node) { kop.node.remove(); kop.node = null; }
+      for (var q = 0; q < favs.length; q += COLS) r.push(rij(favs.slice(q, q + COLS)));
+      var n = id ? favs.findIndex(function (f) { return f.id === id; }) : -1; if (n >= 0) { i = 1 + Math.floor(n / COLS); c = n % COLS; zone = 'body'; }
+      fr = r[Math.max(0, Math.min(i, r.length - 1))]; fr.i = Math.max(0, Math.min(c, fr.n - 1)); message(favs.length ? '' : _('Nog geen favorieten. Houd OK ingedrukt op een zender om hem hier te bewaren.')); setRows(r);
+      Object.keys(kaart).forEach(function (k) { kaart[k].classList.toggle('pak', k === sc.pak); }); document.body.classList.toggle('sorteer', !!sc.sorteer);
+    }
+    function verzet(id, n) { var i = favs.findIndex(function (f) { return f.id === id; }), s = favs[i]; if (i < 0 || n === i) return; favs = favs.slice(); favs.splice(i, 1); favs.splice(n, 0, s); save('favs', favs); }
+    sc.schuif = function (dx, dy) {
+      var i = favs.findIndex(function (f) { return f.id === sc.pak; }), m = favs.length - 1, n = i + dx + dy * COLS;
+      if (dy > 0 && n > m) n = Math.floor(i / COLS) < Math.floor(m / COLS) ? m : i; if (n < 0 || n > m) n = i; verzet(sc.pak, n); toon(sc.pak);
+    };
+    sc.terug = function () { if (sc.pak) { var p = sc.pak; sc.pak = null; toon(p); return true; } if (sc.sorteer) { sc.sorteer = false; toon(); return true; } };
+    sc.draw = function () { kaart = {}; toon(); };
+    if (!favs.length) { toon(); if (rows.indexOf(fr) < 0) fr = kop; paint(); } else toon(favs[0].id);
+  }
+  /* your own station: stream address and name */
+  function eigenScherm(st) {
+    var sc = scr, v = { url: st ? st.url : '', naam: st ? st.name : '' }, r;
+    function invoer(k, hint, type) {
+      var x = { h: 128, n: 1, i: 0, vast: 1, ok: function () { x.inp.focus(); }, build: function (d) {
+        var e = x.inp = document.createElement('input'); e.className = 'invoer'; e.type = type; e.placeholder = hint; e.autocomplete = 'off'; e.spellcheck = false; e.setAttribute('autocapitalize', 'off'); e.value = v[k]; e.oninput = function () { v[k] = e.value; }; d.appendChild(e); return [e]; } }; return x;
+    }
+    function klaar() {
+      var u = v.url.replace(/\s+/g, ''), kaal = !/^https?:\/\//i.test(u), m; if (kaal && /^[a-z]+:\/\//i.test(u)) u = ''; if (u && kaal) u = 'https://' + u;
+      m = /^https?:\/\/(?:[^\/@]*@)?([\w.-]+\.[a-z\d-]{1,})(?::\d+)?(?:[\/?#].*)?$/i.exec(u); if (!m) { toast(_('Dit adres klopt niet. Controleer of je het helemaal hebt overgenomen.')); fr = r[1]; zone = 'body'; paint(); return; }
+      var s = { id: st ? st.id : 'eigen-' + Date.now(), name: v.naam.trim() || m[1].replace(/^www\./, ''), url: u, url2: kaal ? u.replace('https:', 'http:') : '', favicon: '', hp: '', tags: '', cc: '', br: 0, codec: '', hls: /\.m3u8/i.test(u), eigen: 1 };
+      function wissel(l) { return l.map(function (f) { return f.id === s.id ? s : f; }); }
+      favs = isFav(s) ? wissel(favs) : favs.concat([s]); recent = wissel(recent); save('favs', favs); save('recent', recent); delete logoNo[s.id]; delete logoOk[s.id]; $('zijfav').k = ''; paintPlayer.k = ''; if (want) stop(); go('fav');
+      var i = favs.findIndex(function (f) { return f.id === s.id; }); fr = rows[1 + Math.floor(i / COLS)]; fr.i = i % COLS; play(s, favs.slice()); paint();
+    }
+    r = [{ h: 190, n: 0, i: 0, kop: 1, build: function (d) { var k = el('kies'); k.style.top = '0'; k.appendChild(el('kt', _(st ? 'Eigen zender wijzigen' : 'Eigen zender toevoegen'))); k.appendChild(el('ks', _('Vul het streamadres in. Dat vind je vaak op de website van de zender.'))); d.appendChild(k); return []; } },
+      invoer('url', _('Streamadres, bijvoorbeeld https://voorbeeld.nl/radio.mp3'), 'url'), invoer('naam', _('Naam van de zender'), 'text'),
+      { h: 110, n: 2, i: 0, build: function (d) { var w = el('chips'); d.appendChild(w); return ['Bewaren en afspelen', 'Sluiten'].map(function (t) { var e = pill('', _(t)); w.appendChild(e); return e; }); }, ok: function (i) { if (i) go('fav'); else klaar(); } }];
+    sc.run = function () { fr = r[Math.min(rows.indexOf(fr) + 1, 3)]; paint(); }; fr = r[1]; setRows(r);
+  }
+  function eigenPopup(s) {
+    popup({ titel: s.name, sub: _('Eigen zender'), tekst: s.url, knoppen: [[_('Wijzigen'), function () { popDicht(); if (npOpen) showNow(false); go('eigen', s); }], [_('Verwijderen'), function () { popDicht(); toggleFav(s, true); }], [_('Sluiten'), popDicht]] });
   }
   function stijlScherm(eerste) {
     fr = { h: 720, n: STIJLEN.length, i: Math.max(0, STIJLEN.findIndex(function (x) { return x[0] === stijl; })),
@@ -553,8 +622,9 @@
       var r = [regel(_('Stijl'), _(STIJLEN.filter(function (x) { return x[0] === stijl; })[0][1]), function () { go('stijl'); }),
         regel(_('Land voor Home'), cname(CC), function () { go('kies'); }),
         regel(_('Taal'), talen[taal], function () { taal = taal === 'en' ? 'nl' : 'en'; save('taal', taal); maakHome(); $('tabs').textContent = ''; paintPlayer(); bouw(2); }),
-        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(3); }),
-        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(4); }),
+        regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(3); }),
+        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(4); }),
+        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(5); }),
         regel(_('Zoeken naar updates'), nieuwste ? _('Update beschikbaar') + ': ' + nieuwste.v : _('Versie {x}', VERSIE), function () { zoekUpdate(true); }),
         { h: 120, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info'))); return []; } }];
       fr = r[i]; setRows(r); paint();
@@ -565,7 +635,7 @@
   function searchScreen() {
     var sc = scr, inp;
     var box = { h: 150, n: 1, i: 0, ok: function () { inp.focus(); }, build: function (d) {
-      inp = document.createElement('input'); inp.id = 'q'; inp.type = 'text'; inp.placeholder = _('Zoek een zender in alle landen'); inp.autocomplete = 'off'; inp.spellcheck = false; inp.value = lastQ;
+      inp = document.createElement('input'); inp.id = 'q'; inp.className = 'invoer'; inp.type = 'text'; inp.placeholder = _('Zoek een zender in alle landen'); inp.autocomplete = 'off'; inp.spellcheck = false; inp.value = lastQ;
       inp.oninput = function () { clearTimeout(qT); qT = setTimeout(run, 600); }; d.appendChild(inp); return [inp]; } };
     function run() { if (sc !== scr) return; var v = inp ? inp.value.trim() : lastQ; lastQ = v;
       if (v.length < 2) { sc.more = null; sc.tok = {}; message(''); setRows([box]); return; }
@@ -578,7 +648,7 @@
   var SLEEP = [0, 15, 30, 60, 90], sleepI = 0, sleepEnd = 0;
   function btnDefs() {
     return [['prev', '', function () { step(-1); }], [want ? 'stop' : 'play', '', toggle], ['next', '', function () { step(1); }], ['fav', '', function () { toggleFav(cur); }, !!topZender() && isFav(topZender())],
-      ['song', '', function () { if (want && nummer) bewaar(huidig()); else toast(_('Van dit nummer is geen titel bekend')); }, !!(want && nummer && isBewaard(nummer))],
+      ['song', '', function () { if (want && nummer) nrPopup(huidig()); else toast(_('Van dit nummer is geen titel bekend')); }, !!(want && nummer && isBewaard(nummer))],
       ['sleep', sleepEnd ? Math.max(1, Math.ceil((sleepEnd - Date.now()) / 60000)) + ' min' : '', cycleSleep, !!sleepEnd]];
   }
   function paintPlayer() {
@@ -596,13 +666,13 @@
     if (want && cur && cur.id === s.id && !npOpen && state !== 'fout') { showNow(true); return; }
     cur = s; nieuw(); if (q) queue = q; want = true; save('cur', s);
     recent = [s].concat(recent.filter(function (r) { return r.id !== s.id; })).slice(0, 60); save('recent', recent);
-    api('url/' + s.id).catch(function () {}); start(); paint(true);
+    if (!s.eigen) api('url/' + s.id).catch(function () {}); start(); paint(true);
   }
   /* Three engines, tried in this order:
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.3.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.4.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -643,7 +713,7 @@
       if (mi >= l.length) { mi = 0; ai++; }
     }
     if (ai < adressen.length) { setState('vullen'); retryT = setTimeout(function () { if (want) start(); }, 500); return; }
-    if (!altGehad) {
+    if (!altGehad && !cur.eigen) {
       altGehad = true; setState('vullen'); var mijn = run, s = cur, word = s.name.replace(/\(.*?\)|\[.*?\]/g, '').split(/\s[-|]\s/)[0].trim();
       api('stations/search?hidebroken=true&limit=30&order=clickcount&reverse=true&countrycode=' + s.cc + '&name=' + encodeURIComponent(word)).then(function (r) { return r; }, function () { return []; }).then(function (r) {
         if (mijn !== run || !want) return;
@@ -870,8 +940,8 @@
   au.addEventListener('timeupdate', function () { if (motor === 'tv' && state === 'vullen' && !au.paused && au.currentTime > 0 && speelSinds) speeltNu(); });
   au.addEventListener('error', function () { if (want && motor !== 'app' && au.getAttribute('src')) fail('code ' + (au.error ? au.error.code + ' ' + (au.error.message || '').slice(0, 40) : '')); });
   au.addEventListener('ended', function () { if (want && motor !== 'app') fail('ended'); });
-  function toggleFav(s) {
-    var had = isFav(s); favs = had ? favs.filter(function (f) { return f.id !== s.id; }) : favs.concat([s]); save('favs', favs);
+  function toggleFav(s, zeker) {
+    var had = isFav(s); if (had && s.eigen && !zeker) return eigenPopup(favs.filter(function (f) { return f.id === s.id; })[0]); favs = had ? favs.filter(function (f) { return f.id !== s.id; }) : favs.concat([s]); save('favs', favs);
     toast(_(had ? '{x} verwijderd uit favorieten' : '{x} staat in je favorieten', s.name));
     if (scr.draw) scr.draw(); else redraw(); paintPlayer();
   }
@@ -899,8 +969,9 @@
     }, function () { if (zelf) toast(_('Zoeken naar updates is niet gelukt')); });
   }
   function popup(o) {
-    clearTimeout(held); held = null; if ($('q')) $('q').blur(); pop = o; if (o.i == null) o.i = 0; $('pop').className = 'show';
-    $('pHoes').style.display = o.hoes ? '' : 'none'; if (o.hoes) $('pHoes').style.backgroundImage = 'url("' + encodeURI(o.hoes).replace(/"/g, '') + '")';
+    clearTimeout(held); held = null; if (veld()) veld().blur(); pop = o; if (o.i == null) o.i = 0; $('pop').className = 'show';
+    $('pVak').className = o.qr ? 'metqr' : ''; $('pHoes').textContent = ''; $('pHoes').style.backgroundImage = 'none'; if (o.qr) $('pHoes').appendChild(o.qr);
+    $('pHoes').style.display = o.hoes || o.qr ? '' : 'none'; if (o.hoes && !o.qr) $('pHoes').style.backgroundImage = 'url("' + encodeURI(o.hoes).replace(/"/g, '') + '")';
     $('pTitel').textContent = o.titel; $('pSub').textContent = o.sub || ''; $('pTekst').textContent = o.tekst || ''; $('pTekst').style.display = o.tekst ? '' : 'none';
     $('pBalk').style.display = o.balk == null ? 'none' : ''; $('pVul').style.width = Math.max(2, Math.min(100, o.balk || 0)) + '%';
     var k = $('pKnoppen'); k.textContent = ''; (o.knoppen || []).forEach(function (b, i) { var e = pill('', b[0], i === o.i ? ' foc' : ''); e.onmouseenter = function () { if (moved && pop === o && o.i !== i) { o.i = i; popup(o); } }; e.onclick = function () { b[1](); }; k.appendChild(e); });
@@ -954,6 +1025,7 @@
   /* ---------- controls ---------- */
   function arrow(k) {
     var dx = k === 39 ? 1 : k === 37 ? -1 : 0, dy = k === 40 ? 1 : k === 38 ? -1 : 0;
+    if (scr.pak && !npOpen) { scr.schuif(dx, dy); return; }
     if (npOpen) { if (dx) { btnI = Math.max(0, Math.min(5, btnI + dx)); paintPlayer(); } else if (dy > 0) showNow(false); return; }
     if (stijl === 'speler') {
       if (zone === 'bar') { if (dx) barI = Math.max(0, Math.min(5, barI + dx)); else if (dy < 0) zone = fr ? 'body' : 'top'; paint(); return; }
@@ -961,7 +1033,7 @@
         var mx = TABS.length + zijFavs().length - 1;
         if (dy) { if (dy > 0 && tabI >= mx) { if (BAR) zone = 'bar'; } else tabI = Math.max(0, Math.min(mx, tabI + dy)); } else if (dx > 0 && fr) zone = 'body'; paint(); return;
       }
-      if (fr && dx < 0 && !fr.i && !(scr.k === 'kies' && !CC) && !scr.eerste) { zone = 'top'; tabI = Math.max(0, TABS.findIndex(function (t) { return t[0] === tabVan(scr.k); })); if ($('q')) $('q').blur(); paint(); return; }
+      if (fr && dx < 0 && !fr.i && !(scr.k === 'kies' && !CC) && !scr.eerste) { zone = 'top'; tabI = Math.max(0, TABS.findIndex(function (t) { return t[0] === tabVan(scr.k); })); if (veld()) veld().blur(); paint(); return; }
     } else if (stijl === 'bios' && zone === 'top' && dx) { tabI = Math.max(0, Math.min(miniKan() ? TABS.length : TABS.length - 1, tabI + dx)); paint(); return; }
     if (zone === 'top') { if (dx) { var m = TABS.length; if (tabI === m) tabI = dx > 0 ? 0 : m; else if (tabI === 0 && dx < 0) tabI = miniKan() ? m : 0; else tabI = Math.min(m - 1, tabI + dx); } else if (dy > 0 && fr) zone = 'body'; paint(); return; }
     if (!fr) return;
@@ -972,7 +1044,7 @@
       else if (stijl === 'speler') { if (dy > 0 && BAR) zone = 'bar'; }
       else if (dy < 0 && !(scr.k === 'kies' && !CC) && !scr.eerste) { zone = 'top'; tabI = Math.max(0, TABS.findIndex(function (t) { return t[0] === tabVan(scr.k); })); }
     }
-    if ($('q') && document.activeElement === $('q') && (zone === 'top' || fr.items && fr.items[0] !== $('q') || !fr.items)) $('q').blur();
+    var vd = veld(); if (vd && (zone === 'top' || !fr.items || fr.items[0] !== vd)) vd.blur();
     paint();
   }
   function ok() {
@@ -985,16 +1057,18 @@
   function focSt() { return npOpen ? cur : zone === 'body' && fr && fr.st ? fr.st[fr.i] : null; }
   function back() {
     if (npOpen) return showNow(false);
+    if (scr.k === 'eigen') { if (veld()) return veld().blur(); return go('fav'); }
+    if (scr.terug && scr.terug()) return;
     if (scr.k === 'land') return go('landen');
     if (scr.k === 'stijl') return go(scr.eerste ? 'home' : 'inst');
     if (scr.k === 'kies') { if (CC) return go('inst'); land2(GOK && cname(GOK) !== GOK ? GOK : 'NL'); return go('home'); }
-    if (zone !== 'top') { zone = 'top'; tabI = TABS.findIndex(function (t) { return t[0] === scr.k; }); if ($('q')) $('q').blur(); return paint(); }
+    if (zone !== 'top') { zone = 'top'; tabI = TABS.findIndex(function (t) { return t[0] === scr.k; }); if (veld()) veld().blur(); return paint(); }
     if (scr.k !== 'home') return go('home');
     if (window.PalmSystem && PalmSystem.platformBack) PalmSystem.platformBack(); else window.close();
   }
   var held = null, longDone = false, diagAan = load('diag', false);
   document.addEventListener('keydown', function (e) {
-    var k = e.keyCode, q = $('q'), typing = q && document.activeElement === q; moved = false;
+    var k = e.keyCode, q = veld(), typing = !!q; moved = false;
     if (pop) { e.preventDefault(); if (!e.repeat) popToets(k); return; }
     if (k === 415 || k === 19 || k === 10252 || k === 413) { e.preventDefault(); if (k === 415 ? !want : k === 10252 || want) toggle(); return; }
     if (k === 33 || k === 34) { e.preventDefault(); if (!e.repeat) step(k === 33 ? 1 : -1); return; }
@@ -1015,6 +1089,6 @@
 
   achtergrond('start', null, 255, false); paintPlayer(); tick(); go(CC ? 'home' : 'kies'); refreshServers();
   var vorige = load('versie', ''); if (vorige && vorige !== VERSIE) setTimeout(function () { toast(_('Bijgewerkt naar versie {x}', VERSIE)); }, 2500); save('versie', VERSIE);
-  function autoUpdate() { if (!pop && CC && !scr.eerste && !(document.activeElement && document.activeElement === $('q'))) zoekUpdate(false); }
+  function autoUpdate() { if (!pop && CC && !scr.eerste && !veld() && scr.k !== 'eigen' && !scr.sorteer) zoekUpdate(false); }
   setTimeout(autoUpdate, 6000); setInterval(autoUpdate, 6 * 3600000);
 })();

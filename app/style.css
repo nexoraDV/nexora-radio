@@ -53,8 +53,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0b0912;color:#f
 .lh{position:absolute;left:148px;top:0;display:flex;align-items:center}
 .lh .flag{width:156px;height:104px;border-radius:18px;margin-right:34px}
 .lh b{font-size:80px;line-height:92px;font-weight:800;letter-spacing:-.03em}.lh span{margin-left:28px;font-size:31px;color:rgba(255,255,255,.82);padding-top:26px}
-#q{position:absolute;left:148px;top:0;width:1624px;height:104px;border-radius:52px;border:5px solid transparent;background:rgba(255,255,255,.16);color:#fff;font:600 40px Figtree;padding:0 50px;outline:0}
-#q.foc,#q:focus{border-color:#fff}#q::placeholder{color:rgba(255,255,255,.76)}
+.invoer{position:absolute;left:148px;top:0;width:1624px;height:104px;border-radius:52px;border:5px solid transparent;background:rgba(255,255,255,.16);color:#fff;font:600 40px Figtree;padding:0 50px;outline:0}
+.invoer.foc,.invoer:focus{border-color:#fff}.invoer::placeholder{color:rgba(255,255,255,.76)}
 #top{position:absolute;left:0;right:0;top:0;height:130px;transition:transform .3s}
 #top.hide{transform:translateY(-140px)}
 #tabs{position:absolute;left:960px;top:40px;transform:translateX(-50%);display:flex;background:rgba(18,12,32,.44);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);border-radius:40px;padding:8px}
@@ -161,7 +161,7 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .st-bios .ar{font-size:36px;line-height:46px;font-weight:600;margin-top:10px;color:#fff}.st-bios .ex{display:block;font-size:30px;line-height:40px;min-height:40px;color:rgba(255,255,255,.84)}
 .st-bios .kns{margin-top:26px;height:84px}.st-bios .kn,.st-bios .kn.groot{height:80px;min-width:80px;border-radius:18px;margin-right:16px}.st-bios .kn svg,.st-bios .kn.groot svg{width:32px;height:32px}
 .st-bios .kn.groot{padding:0 38px 0 32px}.st-bios .kn.groot em{display:inline;font-style:normal;font-weight:800;font-size:28px;margin-left:14px}
-.st-bios .pill,.st-bios #pKnoppen .pill{border-radius:16px}.st-bios .regel{border-radius:18px}.st-bios #q{border-radius:20px}
+.st-bios .pill,.st-bios #pKnoppen .pill{border-radius:16px}.st-bios .regel{border-radius:18px}.st-bios .invoer{border-radius:20px}
 .st-bios #now .blok{top:240px}.st-bios .np #beeld{height:1080px}
 /* Player */
 .st-speler,.st-speler body{background:#0b0b0d}
@@ -180,8 +180,8 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .zkop{font-size:23px;line-height:40px;font-weight:600;color:#b9b9c2;padding-left:20px}
 .zf{display:flex;align-items:center;height:66px;padding:0 12px;border-radius:16px}.zf .art{width:50px;height:50px;border-radius:12px;font-size:18px;flex:none}
 .zft{margin-left:16px;font-size:25px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zf.on .zft{color:#ffb27a}.zf.foc{background:#fff;color:#17121f}.zf.foc .zft{color:#17121f}
-.st-speler .row h2,.st-speler .chips,.st-speler .lh,.st-speler .kies,.st-speler .regel,.st-speler .over,.st-speler #q,.st-speler #msg{left:488px}
-.st-speler .kies,.st-speler #q{width:1388px}.st-speler .regel{width:1280px;background:#26262c}.st-speler .regel.foc{background:#fff}.st-speler #msg{width:1200px}
+.st-speler .row h2,.st-speler .chips,.st-speler .lh,.st-speler .kies,.st-speler .regel,.st-speler .over,.st-speler .invoer,.st-speler #msg{left:488px}
+.st-speler .kies,.st-speler .invoer{width:1388px}.st-speler .regel{width:1280px;background:#26262c}.st-speler .regel.foc{background:#fff}.st-speler #msg{width:1200px}
 .st-speler .chips .pill{padding:0 20px;font-size:25px;margin-right:10px}.st-speler .tile.on .tn{color:#ffb27a}.st-speler .tile.on .tn:before{background:#ffb27a}
 .st-speler .art{border-radius:18px}.st-speler .flag{border-radius:16px}.st-speler .tile:before{border-radius:26px}
 .groet{position:absolute;left:488px;top:0;font-size:52px;line-height:64px;font-weight:800;letter-spacing:-.03em}
@@ -199,3 +199,10 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 #bar .kn{height:78px;min-width:78px;margin-right:16px;background:#26262c;box-shadow:none}#bar .kn svg{width:31px;height:31px}#bar .kn.groot{height:94px;min-width:94px}#bar .kn.groot svg{width:38px;height:38px}#bar .kn.los{margin-left:10px}
 #bar .kn.act{color:#ffb27a;box-shadow:inset 0 0 0 3px #ffb27a}#bar .kn.foc{background:#fff;color:#17121f}
 #top{z-index:2}#bar{z-index:2}#now{z-index:4}#pop{z-index:10}#toast{z-index:11}.st-speler #toast{bottom:204px}
+
+/* 3.4: QR code, sorting, own station */
+#pVak.metqr #pHoes{width:344px;height:344px;border-radius:26px;background:#fff;overflow:hidden}#pHoes canvas{display:block;width:100%;height:100%}#pVak.metqr #pTekst{max-height:none}
+.hint{font-size:27px;line-height:62px;margin-left:16px;color:rgba(255,255,255,.88);white-space:nowrap}
+.sorteer .tile.foc{transform:none}.sorteer .heart{display:none}
+.tile.pak,.sorteer .tile.pak{transform:translateY(-10px) scale(1.1);z-index:5}.tile.pak .art{box-shadow:0 0 0 6px #ffb27a,0 34px 60px rgba(0,0,0,.6)}.tile.pak:before{opacity:0!important}
+.st-speler .hint{font-size:24px;margin-left:10px}

@@ -1,1 +1,1 @@
-{ "name": "com.nexora.radio.service", "version": "3.3.0", "description": "Fetches radio streams for Nexora Radio", "main": "service.js" }
+{ "name": "com.nexora.radio.service", "version": "3.4.0", "description": "Fetches radio streams for Nexora Radio", "main": "service.js" }

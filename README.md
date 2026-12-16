@@ -13,6 +13,8 @@ Internet radio for LG webOS TVs. Browse stations from every country, see what's 
 | Songs | Countries |
 |---|---|
 | ![Songs](screenshots/songs.png) | ![Countries](screenshots/countries.png) |
+| **QR code for a song** | **Sorting favorites** |
+| ![QR code](screenshots/qr.png) | ![Sorting](screenshots/sort.png) |
 | **Stations in a country** | **Choosing a style** |
 | ![Country](screenshots/country.png) | ![Styles](screenshots/styles.png) |
 
@@ -29,6 +31,9 @@ Internet radio for LG webOS TVs. Browse stations from every country, see what's 
 - Sharp text and covers on TVs that render apps at 4K
 - Sleep timer (15 to 90 minutes)
 - Three styles to choose from: Glass, Cinema and Player
+- QR code for every song: scan it to find the song in Spotify, Apple Music or YouTube Music
+- Put your favorites in your own order
+- Add your own station with a stream address
 - English and Dutch
 - Tells you when a new version is out and, on TVs with Homebrew Channel, installs it with one button
 - Leaves the TV's own screen saver alone
@@ -46,7 +51,7 @@ Does it work on your TV? Please open an issue with your model and webOS version.
 
 ## Install
 
-**[Download Nexora Radio 3.3.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.3.0_all.ipk)**
+**[Download Nexora Radio 3.4.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.4.0_all.ipk)**
 
 All versions are on the [releases page](../../releases).
 
@@ -64,7 +69,7 @@ Developer Mode expires after a while. Extend the session in the Developer Mode a
 Do not install the Developer Mode app on a rooted TV. Add the TV to webOS Dev Manager over SSH, or copy the `.ipk` to the TV's `/tmp` and run:
 
 ```sh
-luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.3.0_all.ipk","subscribe":true}'
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.4.0_all.ipk","subscribe":true}'
 ```
 
 Restart the TV after the first install so it picks up the background service.
@@ -81,7 +86,7 @@ You need a rooted TV with Homebrew Channel, and your phone on the same network.
 4. Download the app to your phone and copy it to the TV:
 
 ```sh
-curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.3.0_all.ipk
+curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.4.0_all.ipk
 scp radio.ipk root@TV_IP:/tmp/radio.ipk
 ```
 
@@ -103,7 +108,8 @@ If `scp` fails with an `sftp-server` or `subsystem` error, use `scp -O` instead.
 | Button | Action |
 |---|---|
 | OK | Play; press again on the playing station to open the player |
-| Hold OK, or yellow | Add or remove a favorite, or save a song |
+| Hold OK, or yellow | Add or remove a favorite, or save a song. On your own station: edit or remove it |
+| Music note on the player | Show the QR code and save the song |
 | CH + / CH - | Next or previous station |
 | Blue | Search |
 | Green | Show or hide technical details on the player screen |
@@ -143,7 +149,7 @@ The package appears in `release/`. `app/` is the TV app, `service/` is the backg
 ## Publish an update
 
 1. Change the version in `app/appinfo.json`, `service/package.json` and `VERSIE` in `app/app.js`, and in the install commands in this README. Then build.
-2. On GitHub, create a release with the tag `v` plus that version, for example `v3.4.0`.
+2. On GitHub, create a release with the tag `v` plus that version, for example `v3.5.0`.
 3. Attach the `.ipk` and describe what's new. That text appears in the app's pop-up.
 
 The app looks at the latest release six seconds after it starts and every six hours after that. Drafts and pre-releases are ignored. Homebrew Channel checks the file against the SHA-256 digest that GitHub lists for it.

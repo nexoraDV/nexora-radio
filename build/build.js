@@ -6,5 +6,5 @@ const t=f=>b.transformSync(fs.readFileSync(f,'utf8'),{presets:[[require.resolve(
 fs.writeFileSync(D+'/app.js',t(A+'/app.js'));
 const N=__dirname+'/node_modules/';
 fs.writeFileSync(D+'/polyfill.js',[N+'core-js-bundle/minified.js',N+'whatwg-fetch/dist/fetch.umd.js',N+'abortcontroller-polyfill/dist/umd-polyfill.js'].map(f=>fs.readFileSync(f,'utf8').replace(/\/\/# sourceMappingURL.*/g,'')).join(';\n'));
-for(const f of [D+'/app.js',D+'/polyfill.js',D+'/countries.js',A+'/../service/service.js'])acorn.parse(fs.readFileSync(f,'utf8'),{ecmaVersion:f.includes('app.js')?6:5});
+for(const f of [D+'/app.js',D+'/polyfill.js',D+'/countries.js',D+'/qr.js',A+'/../service/service.js'])acorn.parse(fs.readFileSync(f,'utf8'),{ecmaVersion:f.includes('app.js')?6:5});
 console.log('Build OK: dist/');
