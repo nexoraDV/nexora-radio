@@ -66,13 +66,20 @@ Developer Mode expires after a while. Extend the session in the Developer Mode a
 
 **Rooted TV, with Homebrew Channel**
 
-Do not install the Developer Mode app on a rooted TV. Add the TV to webOS Dev Manager over SSH, or copy the `.ipk` to the TV's `/tmp` and run:
+Do not install the Developer Mode app on a rooted TV. The easiest way is [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) on a Windows, Mac or Linux computer:
+
+1. On the TV, open Homebrew Channel, go to its settings, turn on the SSH server and restart the TV.
+2. In webOS Dev Manager, add the TV as a rooted device: its IP address, port `22`, user `root` and password `alpine` (the default), or your SSH key if you added one to the TV.
+3. Choose **Apps**, then **Install**, and pick the `.ipk`.
+4. Restart the TV after the first install so it picks up the background service.
+
+You can also copy the `.ipk` to the TV's `/tmp` yourself and run this on the TV:
 
 ```sh
 luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.4.0_all.ipk","subscribe":true}'
 ```
 
-Restart the TV after the first install so it picks up the background service.
+After that, the app can update itself: choose **Update now** when it finds a new version.
 
 **From your phone, over SSH (rooted TVs only)**
 
