@@ -1,0 +1,153 @@
+<img src="logo.png" alt="Nexora Radio logo" width="120">
+
+# Nexora Radio
+
+Internet radio for LG webOS TVs. Browse stations from every country, see what's playing, and control everything with the remote.
+
+![Home](screenshots/home.png)
+
+| Glass | Cinema | Player |
+|---|---|---|
+| ![Glass](screenshots/home.png) | ![Cinema](screenshots/cinema.png) | ![Player](screenshots/player-style.png) |
+
+| Songs | Countries |
+|---|---|
+| ![Songs](screenshots/songs.png) | ![Countries](screenshots/countries.png) |
+| **Stations in a country** | **Choosing a style** |
+| ![Country](screenshots/country.png) | ![Styles](screenshots/styles.png) |
+
+*The screenshots use made-up stations, songs, covers and station counts. The app shows live data.*
+
+## Features
+
+- Stations from around the world, from the free [Radio Browser](https://www.radio-browser.info/) directory
+- Home shows the most popular stations in your country, chosen on first start and changeable in Settings
+- Artist, song title and album cover, when they can be found
+- The background takes on the colors of the cover or station logo
+- Songs: everything you just heard, with covers, and a list of songs you saved
+- Search, genres, favorites and recently played
+- Sharp text and covers on TVs that render apps at 4K
+- Sleep timer (15 to 90 minutes)
+- Three styles to choose from: Glass, Cinema and Player
+- English and Dutch
+- Tells you when a new version is out and, on TVs with Homebrew Channel, installs it with one button
+- Leaves the TV's own screen saver alone
+
+## Compatibility
+
+| webOS | Year | Status |
+|---|---|---|
+| 26 (LG G4 OLED) | 2024 TV, updated | Playback confirmed on a real TV (version 2.5) |
+| 5 to 25 | 2020 to 2025 | Built for it, not yet tested on a real TV |
+| 3 and 4 | 2016 to 2019 | Built for it, uses the TV's own player, not yet tested on a real TV |
+| 1 and 2 | 2014 to 2015 | Not supported |
+
+Does it work on your TV? Please open an issue with your model and webOS version.
+
+## Install
+
+**[Download Nexora Radio 3.3.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.3.0_all.ipk)**
+
+All versions are on the [releases page](../../releases).
+
+**Any TV, with Developer Mode**
+
+1. Install LG's *Developer Mode* app from the LG Content Store and sign in with a free LG developer account.
+2. Turn on *Dev Mode Status* and *Key Server*.
+3. On your computer, install [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) and add your TV.
+4. Choose **Apps**, then **Install**, and pick the `.ipk`.
+
+Developer Mode expires after a while. Extend the session in the Developer Mode app now and then, or the app disappears.
+
+**Rooted TV, with Homebrew Channel**
+
+Do not install the Developer Mode app on a rooted TV. Add the TV to webOS Dev Manager over SSH, or copy the `.ipk` to the TV's `/tmp` and run:
+
+```sh
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.3.0_all.ipk","subscribe":true}'
+```
+
+Restart the TV after the first install so it picks up the background service.
+
+**From your phone, over SSH (rooted TVs only)**
+
+You need a rooted TV with Homebrew Channel, and your phone on the same network.
+
+1. On the TV, open Homebrew Channel, go to its settings, turn on the SSH server and restart the TV.
+2. Look up the TV's IP address in its network settings. Use it below instead of `TV_IP`.
+3. Open a terminal app on your phone:
+   - **iPhone or iPad:** install [a-Shell](https://apps.apple.com/app/a-shell/id1473805438) from the App Store.
+   - **Android:** install [Termux](https://f-droid.org/packages/com.termux/) from F-Droid, then run `pkg install openssh curl`.
+4. Download the app to your phone and copy it to the TV:
+
+```sh
+curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.3.0_all.ipk
+scp radio.ipk root@TV_IP:/tmp/radio.ipk
+```
+
+5. Log in to the TV and install it:
+
+```sh
+ssh root@TV_IP
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/radio.ipk","subscribe":true}'
+```
+
+6. Wait until you see `installed`, press Ctrl+C, then restart the TV.
+
+Answer `yes` if you're asked about the TV's fingerprint. The default password is `alpine`; nothing shows on screen while you type it. If you added an SSH key to the TV, that password no longer works and you need the key on your phone.
+
+If `scp` fails with an `sftp-server` or `subsystem` error, use `scp -O` instead. Turn the SSH server off again when you're done, because anyone on your network can try the default password.
+
+## Remote
+
+| Button | Action |
+|---|---|
+| OK | Play; press again on the playing station to open the player |
+| Hold OK, or yellow | Add or remove a favorite, or save a song |
+| CH + / CH - | Next or previous station |
+| Blue | Search |
+| Green | Show or hide technical details on the player screen |
+| Back | Back to the menu, then Home, then exit |
+
+## How playback works
+
+On the webOS 26 TV this was developed on, the browser cut off endless streams after about 32 KB, roughly two seconds of radio. Nexora Radio includes a small background service that fetches the stream with Node.js and passes it to the app over the TV's internal bus. No network port is opened. MP3 is decoded in the app, so audio keeps playing from the buffer while a dropped connection is restored. If that fails, the app falls back to the TV's own player.
+
+If a station doesn't play, press the green button on the player screen and include those lines in your issue.
+
+## Privacy
+
+There is no account, analytics or advertising. Favorites, songs and settings stay on the TV. To work, the app contacts:
+
+- Radio Browser, for the station list. It also counts each play, which feeds the popularity ranking.
+- The station's own servers, for audio, logos and song titles
+- Triton Digital, for song titles of stations hosted there
+- Apple's iTunes Search, which receives the artist and title to find an album cover
+- GitHub, to check for a new version
+- Google and DuckDuckGo icon services, for the logo of a station that has none listed
+
+On old TVs without current certificates, the station list and audio may be fetched over unencrypted HTTP.
+
+## Build
+
+Needs Node.js 18 or newer.
+
+```sh
+cd build
+npm install
+npm run build
+```
+
+The package appears in `release/`. `app/` is the TV app, `service/` is the background service. Some names in the code are in Dutch.
+
+## Publish an update
+
+1. Change the version in `app/appinfo.json`, `service/package.json` and `VERSIE` in `app/app.js`, and in the install commands in this README. Then build.
+2. On GitHub, create a release with the tag `v` plus that version, for example `v3.4.0`.
+3. Attach the `.ipk` and describe what's new. That text appears in the app's pop-up.
+
+The app looks at the latest release six seconds after it starts and every six hours after that. Drafts and pre-releases are ignored. Homebrew Channel checks the file against the SHA-256 digest that GitHub lists for it.
+
+## License
+
+[MIT](LICENSE). Third-party parts are listed in [THIRD-PARTY.md](THIRD-PARTY.md). Station names and logos belong to their owners. This project is not affiliated with LG or Radio Browser.

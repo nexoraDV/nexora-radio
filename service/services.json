@@ -1,0 +1,1 @@
+{ "id": "com.nexora.radio.service", "description": "Nexora Radio stream", "services": [ { "name": "com.nexora.radio.service", "description": "Nexora Radio stream" } ] }
