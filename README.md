@@ -1,8 +1,12 @@
 <img src="logo.png" alt="Nexora Radio logo" width="120">
 
-# Nexora Radio
+# Nexora Radio (public beta)
 
 Internet radio for LG webOS TVs. Browse stations from every country, see what's playing, and control everything with the remote.
+
+> **Public beta:** expect some bugs. So far the only real TV it has been used on is an LG G4 with webOS 26. Tried it on another TV? Please [open an issue](../../issues) with your TV model, your webOS version and whether stations play without stuttering.
+>
+> **Made with AI:** the idea, features and design choices are mine; the code was written by AI (Claude).
 
 ![Home](screenshots/home.png)
 
@@ -51,7 +55,7 @@ Does it work on your TV? Please open an issue with your model and webOS version.
 
 ## Install
 
-**[Download Nexora Radio 3.4.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.4.0_all.ipk)**
+**[Download Nexora Radio 3.4.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.4.0_all.ipk)** (public beta)
 
 All versions are on the [releases page](../../releases).
 
