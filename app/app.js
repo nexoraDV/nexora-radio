@@ -134,7 +134,10 @@
     "Galerij": "Gallery",
     "Blader door grote hoezen": "Browse large covers",
     "Tuner": "Tuner",
-    "Klassieke afstemschaal met naald": "Classic tuning dial with a needle"
+    "Klassieke afstemschaal met naald": "Classic tuning dial with a needle",
+    "Titel later tonen: {x} s": "Show titles later: {x} s",
+    "Titels bij alle zenders later tonen": "Show titles later on all stations",
+    "Geldt vanaf het volgende nummer op deze zender": "Applies from the next song on this station"
   };
   function _(k, x) { var t = taal === 'nl' ? k : (window.TALEN || {})[taal] && TALEN[taal][k] || EN[k] || k; return x == null ? t : t.replace('{x}', function () { return x; }); }
   var favs = load('favs', []), recent = load('recent', []);
@@ -431,11 +434,12 @@
     if (!m) return null; var c = document.createElement('canvas'), w = m.length + 8, k = Math.max(6, Math.ceil(720 / w)), x; c.width = c.height = w * k; x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, w * k, w * k); x.fillStyle = '#000'; m.forEach(function (r, i) { r.forEach(function (b, j) { if (b) x.fillRect((j + 4) * k, (i + 4) * k, k, k); }); }); return c;
   }
-  function nrPopup(n) {
+  function nrPopup(n, knop) {
     var speelt = want && cur && cur.id === n.z.id, code = qr(n);
     popup({ titel: n.t, sub: n.a, tekst: _('Gehoord op {x}', n.z.name) + ', ' + wanneer(n.d) + (code ? '\n\n' + _('Scan met je telefoon om dit nummer te zoeken in {x}.', DIENSTEN[qrI][0]) : ''), hoes: hoesAan && n.u, qr: code, knoppen: [
       [_(isBewaard(n) ? 'Niet meer bewaren' : 'Nummer bewaren'), function () { popDicht(); bewaar(n); }],
-      speelt ? null : [_('Zender afspelen'), function () { popDicht(); play(n.z, [n.z]); }], [_('Sluiten'), popDicht]].filter(Boolean) });
+      speelt ? [_('Titel later tonen: {x} s', extra()), function () { laterZ[cur.id] = volgendeStap(extra()); save('titelZender', laterZ); toast(_('Geldt vanaf het volgende nummer op deze zender')); nrPopup(n, 1); }] : null,
+      speelt ? null : [_('Zender afspelen'), function () { popDicht(); play(n.z, [n.z]); }], [_('Sluiten'), popDicht]].filter(Boolean), i: knop || 0 });
   }
   function nummersScherm() {
     var sc = scr, soort = load('nrsoort', 0), kop = { h: 104, n: 2, i: soort, build: function (d) {
@@ -678,8 +682,9 @@
         regel(_('Taal'), TAALNAAM[taal], function () { go('taal'); }),
         regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(3); }),
         regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(4); }),
-        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(5); }),
-        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(6); }),
+        regel(_('Titels bij alle zenders later tonen'), laterAlle + ' s', function () { laterAlle = volgendeStap(laterAlle); save('titelAlle', laterAlle); bouw(5); }),
+        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(6); }),
+        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(7); }),
         regel(_('Zoeken naar updates'), nieuwste ? _('Update beschikbaar') + ': ' + nieuwste.v : _('Versie {x}', VERSIE), function () { zoekUpdate(true); }),
         { h: 164, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info') + '\n' + _('Albumhoezen: de zender zelf of Cover Art Archive'))); return []; } }];
       fr = r[i]; setRows(r); paint();
@@ -729,7 +734,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.5.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.5.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -806,7 +811,7 @@
     function lees() {
       if (dood) return;
       dienst('lees', { sid: sid }, function (x) {
-        if (dood) return; if (x.adres) eindAdres = x.adres; if (x.titel && x.titel !== titel) { titel = x.titel; planNummer(titel, '', x.beeld, (x.voor || 0) / ((cur.br > 0 && cur.br < 400 ? cur.br : 128) * 125)); }
+        if (dood) return; if (x.adres) eindAdres = x.adres; if (x.titel && x.titel !== titel) { titel = x.titel; planNummer(titel, '', x.beeld, x.voor || 0); }
         if (x.type && !kop) { kop = true; cb.kop(x.type === 'unknown' ? '' : x.type); if (dood) return; }
         if (x.data) { var s = atob(x.data), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); cb.data(a); if (dood) return; }
         if (x.einde) { dood = true; return cb.klaar(x.fout || 'ended'); }
@@ -891,16 +896,20 @@
     })(0);
   }
   var nummer = null, eindAdres = '', vraagT, vraagMis = 0;
-  /* A title arrives together with sound that is still in the buffer. Show it when that sound is heard. */
-  var plan = [], planK = '';
-  function planNummer(t, a, beeld, extra) {
-    var k = t + '|' + (a || ''); if (k === planK) return !!t; planK = k; if (!nummer && !plan.length) return zetNummer(t, a, beeld);
-    var n = ontleed(t, a); plan.push({ s: bufSec() + (extra || 0), t: t, a: a, b: beeld, n: n }); if (n) zoekHoes(n, beeldUit(beeld, t)); return !!t; /* look for the cover early */
+  /* A title arrives together with sound that is still in the buffer. Show it when that sound is heard.
+     Engine 'app' knows the exact moment; the others estimate it. Many stations send titles too early themselves: extra() is the wait the user chose for that. */
+  var plan = [], planK = '', laterAlle = load('titelAlle', 0), laterZ = load('titelZender', {});
+  function extra() { var x = cur && laterZ[cur.id]; return x == null ? laterAlle : x; }
+  function volgendeStap(x) { return x >= 40 ? 0 : x + 5; }
+  function planNummer(t, a, beeld, voor) {
+    var k = t + '|' + (a || ''), eerste = !planK; if (k === planK) return !!t; planK = k; if (eerste && !nummer && !plan.length) return zetNummer(t, a, beeld);
+    var n = ontleed(t, a), p = { s: null, t: t, a: a, b: beeld, n: n }; plan.push(p); if (n) zoekHoes(n, beeldUit(beeld, t)); /* look for the cover early */
+    if (soft) soft.merk(voor || 0, function () { p.s = extra(); }); else p.s = Math.max(bufSec(), motor === 'tv' ? cur.hls ? 15 : 5 : 0) + extra(); return !!t;
   }
   setInterval(function () {
-    if (!want || !plan.length || state !== 'speelt') return; var n = null; plan.forEach(function (x) { x.s -= .25; });
-    while (plan.length && plan[0].s <= 0) n = plan.shift(); if (n) zetNummer(n.t, n.a, n.b);
-  }, 250);
+    if (!want || !plan.length || state !== 'speelt') return; var n = null; plan.forEach(function (x) { if (x.s != null) x.s -= .1; });
+    while (plan.length && plan[0].s != null && plan[0].s <= 0) n = plan.shift(); if (n) zetNummer(n.t, n.a, n.b);
+  }, 100);
   function ontleed(t, a) {
     t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^(.*?)\s*-?\s*text="([^"]*)"/.exec(t); if (m) { a = m[1]; t = m[2]; }
     if (!a) { var i = t.search(/\s[-\u2013\u2014~]\s/); if (i > 0) { a = t.slice(0, i); t = t.slice(i + 3); } }
@@ -938,7 +947,7 @@
   /* engine 'app' */
   function softStart(url) {
     var mijn = run, ctx = null, gain, nextT = 0, q = [], qn = 0, kind = '', dec = null, decOk = false, bezig = false, bps = (cur.br > 0 && cur.br < 400 ? cur.br : 128) * 125;
-    var loopt = false, vulSinds = Date.now(), mis = 0, totaal = 0, laatst = Date.now(), verbT, ab, pcm = [], pcmN = 0, resumeT = 0, resumeC = 0, frames = [], over = [];
+    var loopt = false, vulSinds = Date.now(), mis = 0, totaal = 0, laatst = Date.now(), verbT, ab, merken = [], pcm = [], pcmN = 0, resumeT = 0, resumeC = 0, frames = [], over = [];
     function leeft() { return mijn === run && want; }
     function vooruit() { return ctx ? Math.max(0, nextT - ctx.currentTime) : 0; }
     function maakCtx(sr) {
@@ -950,6 +959,9 @@
       if (!n) return; var b = ctx.createBuffer(chs.length, n, sr); chs.forEach(function (c, i) { b.copyToChannel(c, i); });
       var s = ctx.createBufferSource(); s.buffer = b; s.connect(gain); if (nextT < ctx.currentTime) nextT = ctx.currentTime + .03; s.start(nextT); nextT += n / sr;
     }
+    /* titles wait at their place in the stream: p = byte number, t = moment on the audio clock */
+    function markeer(eind, lengte, van, tot) { merken.forEach(function (m) { if (m.t == null && m.p < eind) m.t = van + (tot - van) * Math.max(0, Math.min(1, (m.p - eind + lengte) / lengte)); }); }
+    function frameN() { return frames.reduce(function (n, f) { return n + f.length; }, 0); }
     function verbind() {
       if (!leeft()) return; var kreeg = 0, ik; laatst = Date.now();
       function klaar(w) {
@@ -968,8 +980,8 @@
       if (!decOk) return;
       for (var n = 0; n < 4 && vooruit() < 12 && qn > 2048; n++) {
         var all = plak(q, qn), deel = all.subarray(0, 12288), r; q = all.length > 12288 ? [all.subarray(12288)] : []; qn = all.length - deel.length;
-        r = dec.decode(deel); if (!r.samplesDecoded) continue; maakCtx(r.sampleRate);
-        plan(r.channelData.slice(0, 2), r.samplesDecoded, r.sampleRate);
+        r = dec.decode(deel); if (!r.samplesDecoded) { if (ctx) markeer(totaal - qn, deel.length, nextT, nextT); continue; } maakCtx(r.sampleRate);
+        plan(r.channelData.slice(0, 2), r.samplesDecoded, r.sampleRate); markeer(totaal - qn, deel.length, nextT - r.samplesDecoded / r.sampleRate, nextT);
       }
       if (totaal > 200000 && !ctx) fail('cannot decode');
     }
@@ -983,14 +995,15 @@
         }
         if (i < a.length) { q = [a.slice(i)]; qn = q[0].length; } }
       if (bezig || !ctx || frames.length < 40 || vooruit() > 12) return;
-      var nu = frames.splice(0, 40), al = over.concat(nu), skip = over.length, n = 0; over = nu.slice(-6); al.forEach(function (f) { n += f.length; }); bezig = true;
+      var nu = frames.splice(0, 40), al = over.concat(nu), skip = over.length, n = 0; over = nu.slice(-6); al.forEach(function (f) { n += f.length; }); bezig = true; var eind = totaal - qn - frameN(), lang = nu.reduce(function (x, f) { return x + f.length; }, 0);
       ctx.decodeAudioData(plak(al, n).buffer, function (b) {
-        bezig = false; if (!leeft()) return; var per = b.length / al.length, o = Math.round(per * skip), chs = []; for (var c = 0; c < Math.min(2, b.numberOfChannels); c++) chs.push(b.getChannelData(c).subarray(o)); plan(chs, b.length - o, b.sampleRate);
+        bezig = false; if (!leeft()) return; var per = b.length / al.length, o = Math.round(per * skip), chs = []; for (var c = 0; c < Math.min(2, b.numberOfChannels); c++) chs.push(b.getChannelData(c).subarray(o)); plan(chs, b.length - o, b.sampleRate); markeer(eind, lang, nextT - (b.length - o) / b.sampleRate, nextT);
       }, function () { bezig = false; if (leeft()) fail('cannot decode'); });
     }
     function werk() {
       if (!leeft()) return; try { if (kind === 'mp3') mp3(); else if (kind === 'aac') aac(); } catch (e) { return fail('decoder ' + e.message); }
       if (!leeft()) return; var v = vooruit(), nu = Date.now();
+      if (ctx && loopt) merken = merken.filter(function (m) { if (m.t == null || ctx.currentTime - (ctx.outputLatency || 0) < m.t) return true; m.f(); });
       if (ab && nu - laatst > 8000) { var x = ab; ab = null; x.abort(); log(bron + ': silent'); mis++; if (mis > 5) return fail('net silent'); verbind(); }
       if (!loopt) {
         if (v >= doel || v > 1.5 && nu - vulSinds > doel * 1000 + 1500) { loopt = true; resumeT = nu; resumeC = ctx.currentTime; ctx.resume(); speeltNu(); }
@@ -1001,8 +1014,8 @@
       }
     }
     var tik = setInterval(werk, 150);
-    soft = { sec: function () { return vooruit() + (qn + frames.reduce(function (n, f) { return n + f.length; }, 0)) / bps; }, vol: function (v) { if (gain) gain.gain.value = v; },
-      stop: function () { clearInterval(tik); clearTimeout(verbT); if (ab) ab.abort(); if (ctx) try { ctx.close(); } catch (e) {} if (dec) { var d = dec; d.ready.then(function () { d.free(); }, function () {}); } } };
+    soft = { merk: function (voor, f) { merken.push({ p: totaal + voor, t: null, f: f }); }, sec: function () { return vooruit() + (qn + frames.reduce(function (n, f) { return n + f.length; }, 0)) / bps; }, vol: function (v) { if (gain) gain.gain.value = v; },
+      stop: function () { merken.forEach(function (m) { m.f(); }); merken = []; clearInterval(tik); clearTimeout(verbT); if (ab) ab.abort(); if (ctx) try { ctx.close(); } catch (e) {} if (dec) { var d = dec; d.ready.then(function () { d.free(); }, function () {}); } } };
     verbind();
   }
 

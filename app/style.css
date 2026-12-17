@@ -275,3 +275,5 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .dz.mid{opacity:1}.dz.mid .tn{color:#fff}.dz.foc .art{box-shadow:0 0 0 5px #fff,0 12px 30px rgba(0,0,0,.5)}
 .naald{position:absolute;left:956px;top:-12px;width:8px;height:96px;border-radius:4px;background:#ff4a2e;box-shadow:0 0 26px 5px rgba(255,74,46,.65)}
 .cf .art .alb{z-index:1}.cf .art:after{z-index:2}
+
+#pKnoppen{flex-wrap:wrap}#pKnoppen .pill{margin-bottom:14px}

@@ -126,7 +126,10 @@ var TALEN = {
   "Galerij": "Galerie",
   "Blader door grote hoezen": "Durch große Cover blättern",
   "Tuner": "Tuner",
-  "Klassieke afstemschaal met naald": "Klassische Senderskala mit Zeiger"
+  "Klassieke afstemschaal met naald": "Klassische Senderskala mit Zeiger",
+  "Titel later tonen: {x} s": "Titel später zeigen: {x} s",
+  "Titels bij alle zenders later tonen": "Titel bei allen Sendern später zeigen",
+  "Geldt vanaf het volgende nummer op deze zender": "Gilt ab dem nächsten Titel auf diesem Sender"
  },
  "fr": {
   "Home": "Accueil",
@@ -254,7 +257,10 @@ var TALEN = {
   "Galerij": "Galerie",
   "Blader door grote hoezen": "Parcourir de grandes pochettes",
   "Tuner": "Tuner",
-  "Klassieke afstemschaal met naald": "Cadran classique avec aiguille"
+  "Klassieke afstemschaal met naald": "Cadran classique avec aiguille",
+  "Titel later tonen: {x} s": "Afficher plus tard : {x} s",
+  "Titels bij alle zenders later tonen": "Afficher les titres plus tard sur toutes les stations",
+  "Geldt vanaf het volgende nummer op deze zender": "S'applique dès le prochain titre de cette station"
  },
  "es": {
   "Home": "Inicio",
@@ -382,7 +388,10 @@ var TALEN = {
   "Galerij": "Galería",
   "Blader door grote hoezen": "Explora carátulas grandes",
   "Tuner": "Sintonizador",
-  "Klassieke afstemschaal met naald": "Dial clásico con aguja"
+  "Klassieke afstemschaal met naald": "Dial clásico con aguja",
+  "Titel later tonen: {x} s": "Mostrar más tarde: {x} s",
+  "Titels bij alle zenders later tonen": "Mostrar los títulos más tarde en todas las emisoras",
+  "Geldt vanaf het volgende nummer op deze zender": "Se aplica desde la próxima canción de esta emisora"
  },
  "it": {
   "Home": "Home",
@@ -510,7 +519,10 @@ var TALEN = {
   "Galerij": "Galleria",
   "Blader door grote hoezen": "Sfoglia copertine grandi",
   "Tuner": "Sintonizzatore",
-  "Klassieke afstemschaal met naald": "Scala classica con lancetta"
+  "Klassieke afstemschaal met naald": "Scala classica con lancetta",
+  "Titel later tonen: {x} s": "Mostra più tardi: {x} s",
+  "Titels bij alle zenders later tonen": "Mostra i titoli più tardi su tutte le stazioni",
+  "Geldt vanaf het volgende nummer op deze zender": "Vale dal prossimo brano di questa stazione"
  },
  "pt": {
   "Home": "Início",
@@ -638,7 +650,10 @@ var TALEN = {
   "Galerij": "Galeria",
   "Blader door grote hoezen": "Percorra capas grandes",
   "Tuner": "Sintonizador",
-  "Klassieke afstemschaal met naald": "Escala clássica com ponteiro"
+  "Klassieke afstemschaal met naald": "Escala clássica com ponteiro",
+  "Titel later tonen: {x} s": "Mostrar mais tarde: {x} s",
+  "Titels bij alle zenders later tonen": "Mostrar os títulos mais tarde em todas as estações",
+  "Geldt vanaf het volgende nummer op deze zender": "Aplica-se a partir da próxima música desta estação"
  },
  "pl": {
   "Home": "Start",
@@ -766,7 +781,10 @@ var TALEN = {
   "Galerij": "Galeria",
   "Blader door grote hoezen": "Przeglądaj duże okładki",
   "Tuner": "Tuner",
-  "Klassieke afstemschaal met naald": "Klasyczna skala ze wskazówką"
+  "Klassieke afstemschaal met naald": "Klasyczna skala ze wskazówką",
+  "Titel later tonen: {x} s": "Pokazuj później: {x} s",
+  "Titels bij alle zenders later tonen": "Pokazuj tytuły później na wszystkich stacjach",
+  "Geldt vanaf het volgende nummer op deze zender": "Działa od następnego utworu na tej stacji"
  },
  "tr": {
   "Home": "Ana Sayfa",
@@ -894,7 +912,10 @@ var TALEN = {
   "Galerij": "Galeri",
   "Blader door grote hoezen": "Büyük kapaklara göz at",
   "Tuner": "Radyo kadranı",
-  "Klassieke afstemschaal met naald": "İbreli klasik frekans göstergesi"
+  "Klassieke afstemschaal met naald": "İbreli klasik frekans göstergesi",
+  "Titel later tonen: {x} s": "Daha geç göster: {x} sn",
+  "Titels bij alle zenders later tonen": "Tüm istasyonlarda şarkı adlarını daha geç göster",
+  "Geldt vanaf het volgende nummer op deze zender": "Bu istasyondaki bir sonraki şarkıdan itibaren geçerli"
  },
  "sv": {
   "Home": "Hem",
@@ -1022,6 +1043,9 @@ var TALEN = {
   "Galerij": "Galleri",
   "Blader door grote hoezen": "Bläddra bland stora omslag",
   "Tuner": "Tuner",
-  "Klassieke afstemschaal met naald": "Klassisk skala med visare"
+  "Klassieke afstemschaal met naald": "Klassisk skala med visare",
+  "Titel later tonen: {x} s": "Visa senare: {x} s",
+  "Titels bij alle zenders later tonen": "Visa låttitlar senare på alla stationer",
+  "Geldt vanaf het volgende nummer op deze zender": "Gäller från nästa låt på stationen"
  }
 };
