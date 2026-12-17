@@ -5,7 +5,10 @@
   function load(k, d) { try { return JSON.parse(localStorage.getItem('nr.' + k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('nr.' + k, JSON.stringify(v)); } catch (e) {} }
   /* Texts: the Dutch sentence is the key. English is the default language. */
-  var taal = load('taal', 'en'), EN = {
+  var TAALNAAM = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski', tr: 'Türkçe', sv: 'Svenska' };
+  /* first start: the language of the TV when we have it */
+  var taal = load('taal', ''); if (!taal && !load('thuis', '')) { taal = (navigator.language || '').slice(0, 2).toLowerCase(); if (TAALNAAM[taal]) save('taal', taal); } if (!TAALNAAM[taal]) taal = 'en'; document.documentElement.lang = taal;
+  var EN = {
     "Home": "Home",
     "Landen": "Countries",
     "Favorieten": "Favorites",
@@ -123,9 +126,17 @@
     "Bewaren en afspelen": "Save and play",
     "Dit adres klopt niet. Controleer of je het helemaal hebt overgenomen.": "This address isn't valid. Check that you copied all of it.",
     "Wijzigen": "Edit",
-    "Verwijderen": "Remove"
+    "Verwijderen": "Remove",
+    "Vinyl": "Vinyl",
+    "Draaiende plaat, warme kleuren": "Spinning record, warm colors",
+    "Licht": "Light",
+    "Lichte kaarten, rustig overdag": "Bright cards, calm by day",
+    "Galerij": "Gallery",
+    "Blader door grote hoezen": "Browse large covers",
+    "Tuner": "Tuner",
+    "Klassieke afstemschaal met naald": "Classic tuning dial with a needle"
   };
-  function _(k, x) { var t = taal === 'nl' ? k : EN[k] || k; return x == null ? t : t.replace('{x}', function () { return x; }); }
+  function _(k, x) { var t = taal === 'nl' ? k : (window.TALEN || {})[taal] && TALEN[taal][k] || EN[k] || k; return x == null ? t : t.replace('{x}', function () { return x; }); }
   var favs = load('favs', []), recent = load('recent', []);
 
   /* ---------- API with automatic server switching ---------- */
@@ -164,7 +175,7 @@
   /* ---------- helpers ---------- */
   function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; }
   function el(cls, txt) { var d = document.createElement('div'); d.className = cls; if (txt != null) d.textContent = txt; return d; }
-  function nl(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, taal === 'nl' ? '.' : ','); }
+  function nl(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, taal === 'en' ? ',' : /fr|pl|sv/.test(taal) ? '\u00a0' : '.'); }
   function zenders(n) { return _(n === 1 ? '{x} zender' : '{x} zenders', nl(n)); }
   function cname(code, fb) { var l = (window.LANDNAMEN || {})[taal]; return l && l[code] || fb || code; }
   /* Logos: 1) remembered address 2) Radio Browser 3) icon of the station's website
@@ -244,7 +255,7 @@
     box.classList.remove('has'); box.sid = s.id; box.klaar = null;
     box.style.background = 'linear-gradient(160deg,hsl(' + h + ',38%,40%),hsl(' + h + ',42%,23%))';
     box.zoek = function () { box.zoek = null; findLogo(s).then(function (im) {
-      if (box.sid !== s.id || box.querySelector('img')) return;
+      if (box.sid !== s.id || box.querySelector('img:not(.alb)')) return;
       var c = im.cloneNode(), k = document.createElement('canvas'); k.width = k.height = 48; /* the edge color of the logo fills the tile */
       if (im.naturalWidth && im.naturalWidth < 80) c.className = 'small';
       if (rand(k, im)) { k.className = 'vaag'; box.appendChild(k); }
@@ -285,19 +296,24 @@
     var g = x.createLinearGradient(0, 0, w, H); g.addColorStop(0, 'hsl(' + h + ',48%,40%)'); g.addColorStop(.55, 'hsl(' + (h + 35) + ',48%,26%)'); g.addColorStop(1, 'hsl(' + (h + 70) + ',50%,18%)');
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, 0, w, H);
     if (im) vaag(c, im, 16 / 9, hoes ? 1 : .4);
+    if (stijl === 'licht') { x.globalAlpha = 1; x.fillStyle = 'rgba(250,247,243,.76)'; x.fillRect(0, 0, w, H); c.className = 'bg on'; $(bgOn).className = 'bg'; bgOn = n; return; }
     x.globalCompositeOperation = 'multiply'; x.fillStyle = '#9a96a6'; x.fillRect(0, 0, w, H); x.globalCompositeOperation = 'source-over';
     g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(8,6,16,.34)'); g.addColorStop(.45, 'rgba(8,6,16,.16)'); g.addColorStop(1, 'rgba(8,6,16,.74)'); x.fillStyle = g; x.fillRect(0, 0, w, H);
     c.className = 'bg on'; $(bgOn).className = 'bg'; bgOn = n;
   }
 
   /* ---------- screens: a screen is a list of rows; only visible rows are in the DOM ---------- */
-  var STIJLEN = [['glas', 'Glas', 'Grote hoes, zachte kleuren'], ['bios', 'Bioscoop', 'Donker, met beeld over het hele scherm'], ['speler', 'Muziekspeler', 'Menu links, speelbalk onderin']];
+  var STIJLEN = [['glas', 'Glas', 'Grote hoes, zachte kleuren'], ['bios', 'Bioscoop', 'Donker, met beeld over het hele scherm'], ['speler', 'Muziekspeler', 'Menu links, speelbalk onderin'],
+    ['vinyl', 'Vinyl', 'Draaiende plaat, warme kleuren'], ['licht', 'Licht', 'Lichte kaarten, rustig overdag'], ['galerij', 'Galerij', 'Blader door grote hoezen'], ['tuner', 'Tuner', 'Klassieke afstemschaal met naald']];
+  var PLAATJE = { glas: 'glass', bios: 'cinema', speler: 'player', vinyl: 'vinyl', licht: 'light', galerij: 'gallery', tuner: 'tuner' }, PL = null;
   var stijl, COLS, STEP, X0, Y0, MID, ONDER, RT, RG, RL; /* columns, step, left, top, middle, bottom edge, row heights */
   function zetStijl(n) {
     if (!STIJLEN.some(function (x) { return x[0] === n; })) n = 'glas'; stijl = n;
-    var m = { glas: [7, 236, 148, 150, 520, 1080, 386, 318, 254], bios: [5, 331, 148, 150, 560, 1080, 342, 276, 276], speler: [6, 236, 488, 64, 430, 896, 386, 318, 254] }[n];
+    var m = { glas: [7, 236, 148, 150, 520, 1080, 386, 318, 254], bios: [5, 331, 148, 150, 560, 1080, 342, 276, 276], speler: [6, 236, 488, 64, 430, 896, 386, 318, 254], licht: [6, 275, 148, 150, 540, 1080, 430, 358, 286] }[n] || [7, 236, 148, 150, 520, 1080, 386, 318, 254];
     COLS = m[0]; STEP = m[1]; X0 = m[2]; Y0 = m[3]; MID = m[4]; ONDER = m[5]; RT = m[6]; RG = m[7]; RL = m[8]; document.documentElement.className = 'st-' + n;
   }
+  /* Vinyl: on Home the record fills the left half, so there is room for four columns */
+  function indeling(k) { document.documentElement.classList.toggle('thuis', k === 'home'); if (stijl === 'vinyl') { var h = k === 'home'; COLS = h ? 4 : 7; STEP = h ? 224 : 236; X0 = h ? 1010 : 148; } }
   zetStijl(load('stijl', 'glas'));
   var TABS = [['home', 'Home'], ['landen', 'Landen'], ['fav', 'Favorieten'], ['nrs', 'Nummers'], ['zoek', 'Zoeken'], ['inst', 'Instellingen']];
   var scr = { k: '' }, rows = [], fr = null, zone = 'body', tabI = 0, offY = 0, landen = [], memo = {}, moved = false;
@@ -331,20 +347,21 @@
       d.appendChild(s);
     }
     r.items.forEach(function (e, i) {
-      e.onmouseenter = function () { if (moved && !npOpen) { zone = 'body'; fr = r; r.i = i; paint(true); } };
+      e.onmouseenter = function () { if (moved && !npOpen && !r.schik) { zone = 'body'; fr = r; r.i = i; paint(true); } };
       e.onclick = function () { if (longDone) return; zone = 'body'; fr = r; r.i = i; paint(true); r.ok(i); };
     });
     $('body').appendChild(d);
   }
   function paint(still) {
-    if (!still) { offY = zone === 'top' && stijl !== 'speler' || !fr ? 0 : Math.max(0, Math.min(fr.y + fr.h / 2 - MID, Math.max(0, rows.H + 40 - ONDER))); if (fr && rows.indexOf(fr) <= (stijl === 'speler' && scr.k === 'home' ? 2 : 0)) offY = 0; }
+    if (!still) { offY = zone === 'top' && stijl !== 'speler' || !fr ? 0 : Math.max(0, Math.min(fr.y + fr.h / 2 - MID, Math.max(0, rows.H + 40 - ONDER))); if (fr && rows.indexOf(fr) <= (scr.k !== 'home' ? 0 : stijl === 'speler' ? 2 : stijl === 'galerij' || stijl === 'tuner' ? 1 : 0)) offY = 0; }
     $('body').style.transform = 'translateY(' + -offY + 'px)';
     rows.forEach(function (r) {
       var vis = (r.n || r.kop) && r.y + r.h > offY - 500 && r.y < offY + 1500;
       if (vis && !r.node) mount(r); else if (!vis && r.node && r !== fr) { r.node.remove(); r.node = null; }
       if (!r.node) return;
       if (r.strip) { if (!still) r.x = Math.max(0, Math.min(r.i - 2, r.n - COLS)); r.sEl.style.transform = 'translateX(' + -r.x * STEP + 'px)'; }
-      r.items.forEach(function (e, i) { e.classList.toggle('foc', zone === 'body' && r === fr && i === r.i); if (e.art && e.art.zoek && r.y < offY + 1200 && r.y + r.h > offY - 200 && (!r.strip || i >= r.x - 1 && i <= r.x + COLS + 1)) e.art.zoek(); if (e.sid) e.classList.toggle('on', !!cur && want && e.sid === cur.id); });
+      r.items.forEach(function (e, i) { e.classList.toggle('foc', zone === 'body' && r === fr && i === r.i); if (e.art && e.art.zoek && r.y < offY + 1200 && r.y + r.h > offY - 200 && (r.schik ? Math.abs(i - r.i) < 5 : !r.strip || i >= r.x - 1 && i <= r.x + COLS + 1)) e.art.zoek(); if (e.sid) e.classList.toggle('on', !!cur && want && e.sid === cur.id); });
+      if (r.schik) r.schik();
     });
     $('top').className = offY > 40 && zone !== 'top' || scr.k === 'kies' && !CC ? 'hide' : '';
     var t = $('tabs'); if (!t.firstChild) { t.appendChild(el('licht')); TABS.forEach(function (x, i) { var d = el('tab', _(x[1])); d.onclick = function () { tabI = i; go(x[0]); }; t.appendChild(d); }); }
@@ -355,7 +372,7 @@
     $('mini').className = (zone === 'top' && tabI === TABS.length ? 'foc' : '') + (miniKan() ? '' : ' weg');
     if (fr && rows.length - rows.indexOf(fr) < 6 && scr.more) scr.more();
   }
-  function tabVan(k) { return k === 'land' ? 'landen' : k === 'kies' || k === 'stijl' ? 'inst' : k === 'eigen' ? 'fav' : k; }
+  function tabVan(k) { return k === 'land' ? 'landen' : k === 'kies' || k === 'stijl' || k === 'taal' ? 'inst' : k === 'eigen' ? 'fav' : k; }
   function zijFavs() { return stijl === 'speler' ? favs.slice(0, 5) : []; }
   function zijkant() {
     var b = $('zijfav'), l = zijFavs(), k = l.map(function (f) { return f.id; }).join() + taal;
@@ -370,8 +387,8 @@
     if (scr.k === 'landen' && fr) memo.landen = fr && rows.indexOf(fr) * COLS + fr.i;
     if (scr.ctl) scr.ctl.abort();
     scr = { k: k, ctl: new AbortController(), eerste: k === 'stijl' && arg }; fr = null; message(''); document.body.classList.remove('sorteer'); if (veld()) veld().blur(); setRows([]); zone = 'body'; var bd = $('body'); bd.classList.remove('komt'); void bd.offsetWidth; bd.classList.add('komt');
-    tabI = Math.max(0, TABS.findIndex(function (t) { return t[0] === tabVan(k); }));
-    ({ home: home, kies: function () { countries(true); }, inst: instellingen, stijl: stijlScherm, nrs: nummersScherm, landen: function () { countries(false); }, land: land, fav: favorites, eigen: eigenScherm, zoek: searchScreen })[k](arg);
+    tabI = Math.max(0, TABS.findIndex(function (t) { return t[0] === tabVan(k); })); indeling(k);
+    ({ home: home, kies: function () { countries(true); }, inst: instellingen, stijl: stijlScherm, taal: taalScherm, nrs: nummersScherm, landen: function () { countries(false); }, land: land, fav: favorites, eigen: eigenScherm, zoek: searchScreen })[k](arg);
   }
   function find(q, sc) {
     return api('stations/search?hidebroken=true&' + q, sc.ctl.signal).then(function (l) {
@@ -439,7 +456,7 @@
   function maakHome() {
     HOME = [[_('Populair in {x}', inLand(CC)), CC, ''], ['Hits', CC, 'hits'], ['Pop', CC, 'pop'], ['Dance', CC, 'dance'], ['Rock', CC, 'rock'], [_('Jaren 80'), CC, '80s'], ['Jazz', CC, 'jazz'], [_('Nieuws'), CC, 'news'], [_('Wereldwijd populair'), '', '']];
   }
-  function inLand(c) { var de = taal === 'nl' ? { GB: 'het ', US: 'de ', AE: 'de ', PH: 'de ', VA: '' } : { GB: 'the ', US: 'the ', NL: 'the ', AE: 'the ', PH: 'the ', DO: 'the ', BS: 'the ', MV: 'the ' }; return (de[c] || '') + cname(c); }
+  function inLand(c) { if (taal !== 'nl' && taal !== 'en') return cname(c); var de = taal === 'nl' ? { GB: 'het ', US: 'de ', AE: 'de ', PH: 'de ', VA: '' } : { GB: 'the ', US: 'the ', NL: 'the ', AE: 'the ', PH: 'the ', DO: 'the ', BS: 'the ', MV: 'the ' }; return (de[c] || '') + cname(c); }
   function land2(cc) { CC = cc; save('thuis', cc); maakHome(); }
   maakHome();
   function topZender() { return cur || cache[CC] && cache[CC][0]; }
@@ -470,7 +487,7 @@
     if (!u) { weg(); gloei(d.gloed, d.lid === s.id ? d.lim : null); achtergrond(k, d.lid === s.id ? d.lim : null, hue(s.name), false); return; }
     hoesImg(u, 600).then(function (im) {
       if (d.hk !== k) return; weg(); gloei(d.gloed, im); var i = im.cloneNode(); i.className = 'alb'; d.hoes.appendChild(i); setTimeout(function () { i.className = 'alb aan'; }, 30); achtergrond(k, im, hue(s.name), true);
-    }, function () { if (d.hk === k) { hoesUrl = ''; d.hk = ''; hoes(d, s, null); } });
+    }, function () { if (d.hk === k) { Object.keys(hoesC).forEach(function (x) { if (hoesC[x] === u) delete hoesC[x]; }); hoesUrl = ''; d.hk = ''; hoes(d, s, null); } });
   }
   function doeKnop(i) { var s = topZender(); if (!s) return; if (cur) btnDefs()[i][2](); else if (i === 3) toggleFav(s); else if (i < 3) play(s, cache[CC]); paintPlayer(); if (stijl === 'speler') paint(true); }
   function groet() { var u = new Date().getHours(); return { h: 92, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('groet', _(u < 12 ? 'Goedemorgen' : u < 18 ? 'Goedemiddag' : 'Goedenavond'))); return []; } }; }
@@ -481,8 +498,31 @@
     })(l.slice(i, i + 3));
     return r;
   }
+  /* Gallery and Tuner: favorites first, then the popular stations; the chosen one is always in the middle */
+  function wiel() {
+    var z = {}, l = favs.concat(cache[CC] || []); if (cur && !l.some(function (x) { return x.id === cur.id; })) l.unshift(cur);
+    l = l.filter(function (x) { if (z[x.id]) return false; z[x.id] = 1; return true; }).slice(0, 24); if (!l.length) return null;
+    var g = stijl === 'galerij', top = topZender(), r = { h: g ? 506 : 318, n: l.length, i: Math.max(0, l.findIndex(function (x) { return top && x.id === top.id; })), st: l, wiel: 1, vast: 1, ok: function (i) { play(l[i], l); } };
+    r.build = function (d) {
+      var s = r.sEl = el(g ? 'cfs' : 'dzs'); if (!g) { d.appendChild(el('schaal')); r.tk = el('streep'); d.appendChild(r.tk); } d.appendChild(s); if (!g) d.appendChild(el('naald')); r.vi = r.i;
+      return l.map(function (f, i) { var e = el(g ? 'cf' : 'dz'), a = el('art'); art(a, f, true); e.art = a; e.sid = f.id; e.appendChild(a); e.appendChild(el('tn', f.name)); if (!g) e.style.left = 810 + i * 330 + 'px'; s.appendChild(e); return e; });
+    };
+    r.schik = function () {
+      var c = topZender(), q = fr !== r || zone !== 'body' ? l.findIndex(function (x) { return c && x.id === c.id; }) : -1; if (q >= 0) r.i = q;
+      if (g) r.items.forEach(function (e, i) {
+        var d = i - r.i, a = Math.abs(d), k = d < 0 ? -1 : 1, m = [[0, 0, 1], [385, 38, .84], [665, 46, .7], [860, 50, .58]][Math.min(a, 3)];
+        e.style.transform = 'perspective(1500px) translateX(' + k * m[0] + 'px) rotateY(' + -k * m[1] + 'deg) scale(' + m[2] + ')'; e.style.zIndex = 9 - Math.min(a, 8); e.style.opacity = a > 2 ? 0 : 1; e.classList.toggle('mid', !a); e.classList.toggle('ver', a > 1); e.classList.toggle('zelf', !!c && e.sid === c.id);
+        var u = want && cur && e.sid === cur.id ? hoesUrl : ''; if ((e.hu || '') === u) return; e.hu = u; [].slice.call(e.querySelectorAll('.alb')).forEach(function (x) { x.remove(); });
+        if (u) hoesImg(u, 400).then(function (im) { if (e.hu !== u) return; var y = im.cloneNode(); y.className = 'alb aan'; e.art.appendChild(y); }, function () {});
+      }); else {
+        r.sEl.style.transform = 'translateX(' + -r.i * 330 + 'px)'; r.items.forEach(function (e, i) { e.classList.toggle('mid', i === r.i); });
+        if (r.vi !== r.i) { var st = r.tk.style; st.transition = 'none'; st.transform = 'translateX(' + (r.i > r.vi ? 330 : -330) + 'px)'; void r.tk.offsetWidth; st.transition = ''; st.transform = 'none'; r.vi = r.i; }
+      }
+    };
+    return r;
+  }
   function hero() {
-    return { h: stijl === 'bios' ? 572 : 616, n: 6, i: 1, vast: 1, ok: doeKnop,
+    return { h: { bios: 572, galerij: 412, tuner: 440 }[stijl] || 616, n: 6, i: 1, vast: 1, ok: doeKnop,
       build: function (d) { scr.blok = blok(el('blok')); d.appendChild(scr.blok); return scr.blok.kn; } };
   }
   function home() {
@@ -491,21 +531,22 @@
       if (sc !== scr) return;
       var r = [], h = cur || (cache[CC] && cache[CC][0]);
       if (h && stijl === 'speler') r = (sc.snel = sc.snel || [groet()].concat(snelRijen())).slice(); else if (h) r.push(sc.hero || (sc.hero = hero()));
-      if (favs.length && stijl !== 'speler') r.push(sc.f || (sc.f = stationRow(_('Favorieten'), favs.slice(), null, true)));
+      var wl = stijl === 'galerij' || stijl === 'tuner', oud = sc.wiel; if (wl && h) { if (!oud) { sc.wiel = wiel(); if (fr && fr.wiel && sc.wiel) { var fi = fr.st[fr.i].id, ni = sc.wiel.st.findIndex(function (x) { return x.id === fi; }); if (ni >= 0) sc.wiel.i = ni; fr = sc.wiel; } } if (sc.wiel) { if (stijl === 'galerij') r.unshift(sc.wiel); else r.push(sc.wiel); } }
+      if (favs.length && stijl !== 'speler' && !wl) r.push(sc.f || (sc.f = stationRow(_('Favorieten'), favs.slice(), null, true)));
       if (recent.length > 1) r.push(sc.r || (sc.r = stationRow(_('Laatst geluisterd'), recent.slice(0, 20), null, true)));
       if (gedraaid.length > 1) r.push(sc.s || (sc.s = nrRij(_('Net gedraaid'), gedraaid.slice(0, 20))));
       slots.forEach(function (s) { if (s) r.push(s); });
       message(r.length ? '' : err === HOME.length ? _('De zenders zijn niet bereikbaar. Controleer het internet van je tv en open Home opnieuw.') : _('Zenders laden…'));
       if (!r.length) return;
-      var first = !rows.length; setRows(r); if (first && zone === 'top' && fr) { zone = 'body'; paint(); }
+      var first = !rows.length; if (!sc.tik && h && zone === 'body') { fr = r.filter(function (x) { return x.n; })[0]; } setRows(r); /* start at the top until a key is pressed */ if (first && zone === 'top' && fr) { zone = 'body'; paint(); }
     }
-    sc.draw = function () { sc.f = sc.r = sc.s = sc.snel = null; var i = rows.indexOf(fr), t = fr && fr.title, c = fr ? fr.i : 0; draw(); fr = t && rows.find(function (x) { return x.title === t; }) || rows[Math.max(0, Math.min(i, rows.length - 1))] || null; if (fr) fr.i = Math.min(c, fr.n - 1); redraw(); paint(); };
+    sc.draw = function () { sc.f = sc.r = sc.s = sc.snel = sc.wiel = null; var i = rows.indexOf(fr), t = fr && fr.title, c = fr ? fr.i : 0; draw(); fr = t && rows.find(function (x) { return x.title === t; }) || rows[Math.max(0, Math.min(i, rows.length - 1))] || null; if (fr) fr.i = Math.min(c, fr.n - 1); redraw(); paint(); };
     sc.bewaard = function () { sc.draw(); }; sc.nieuwNr = function () { if (npOpen || fr && fr === sc.s) return; sc.s = null; draw(); };
     draw();
     HOME.forEach(function (x, i) {
       var key = x[1] + x[2];
       (cache[key] ? Promise.resolve({ l: cache[key] }) : find('limit=30&order=clickcount&reverse=true' + (x[1] ? '&countrycode=' + x[1] : '') + (x[2] ? '&tag=' + x[2] : ''), sc)).then(function (o) {
-        cache[key] = o.l; if (o.l.length) slots[i] = stationRow(x[0], o.l, null, !x[1]); if (!i && stijl === 'speler') { sc.snel = null; paintPlayer(); } draw();
+        cache[key] = o.l; if (o.l.length) slots[i] = stationRow(x[0], o.l, null, !x[1]); if (!i) { sc.wiel = null; if (stijl === 'speler' || stijl === 'vinyl') { sc.snel = null; paintPlayer(); } } draw();
       }).catch(function () { err++; draw(); });
     });
   }
@@ -520,7 +561,7 @@
       return landen;
     })).then(function () {
       var top = CC || GOK; landen.forEach(function (c) { c.name = cname(c.cc, c.name); });
-      landen.sort(function (a, b) { return (b.cc === top) - (a.cc === top) || a.name.localeCompare(b.name); });
+      landen.sort(function (a, b) { return (b.cc === top) - (a.cc === top) || a.name.localeCompare(b.name, taal); });
       if (sc !== scr) return; message(''); var r = [];
       if (kies) r.push({ h: 150, n: 0, i: 0, kop: 1, build: function (d) { var k = el('kies'); k.appendChild(el('kt', _('Kies je land'))); k.appendChild(el('ks', _('Home toont dan de populairste zenders uit dat land. Je kunt dit later wijzigen bij Instellingen.'))); d.appendChild(k); return []; } });
       for (var i = 0; i < landen.length; i += COLS) (function (a) {
@@ -611,22 +652,30 @@
     popup({ titel: s.name, sub: _('Eigen zender'), tekst: s.url, knoppen: [[_('Wijzigen'), function () { popDicht(); if (npOpen) showNow(false); go('eigen', s); }], [_('Verwijderen'), function () { popDicht(); toggleFav(s, true); }], [_('Sluiten'), popDicht]] });
   }
   function stijlScherm(eerste) {
-    fr = { h: 720, n: STIJLEN.length, i: Math.max(0, STIJLEN.findIndex(function (x) { return x[0] === stijl; })),
-      build: function (d) {
-        var k = el('kies'); k.style.top = '0'; k.appendChild(el('kt', _('Kies een stijl'))); k.appendChild(el('ks', _('Je kunt dit altijd wijzigen bij Instellingen.'))); d.appendChild(k);
-        var b = stijl === 'speler' ? 440 : 516, g = stijl === 'speler' ? 34 : 38;
-        return STIJLEN.map(function (x, i) { var e = el('stk'), f = el('stb'); e.style.left = X0 + i * (b + g) + 'px'; e.style.width = b + 'px'; f.style.height = Math.round(b * .5625) + 'px'; f.style.backgroundImage = 'url(styles/' + { glas: 'glass', bios: 'cinema', speler: 'player' }[x[0]] + '.jpg)'; e.appendChild(f); e.appendChild(el('tn', _(x[1]))); e.appendChild(el('ts', _(x[2]))); d.appendChild(e); return e; });
-      },
-      ok: function (i) { save('stijl', STIJLEN[i][0]); zetStijl(STIJLEN[i][0]); memo = {}; bgK = ''; $('tabs').textContent = ''; $('zijfav').k = ''; [NP, BAR].forEach(function (b) { if (b) b.hk = ''; }); if (npOpen) showNow(false); go(eerste ? 'home' : 'inst'); paintPlayer(); paint(); } };
-    setRows([fr]); paint();
+    var sp = stijl === 'speler', b = sp ? 326 : 382, g = sp ? 28 : 32, r = [{ h: 170, n: 0, i: 0, kop: 1, build: function (d) {
+      var k = el('kies'); k.style.top = '0'; k.appendChild(el('kt', _('Kies een stijl'))); k.appendChild(el('ks', _('Je kunt dit altijd wijzigen bij Instellingen.'))); d.appendChild(k); return []; } }];
+    function kies(n) { save('stijl', n); zetStijl(n); memo = {}; bgK = ''; $('tabs').textContent = ''; $('zijfav').k = ''; [NP, BAR, PL].forEach(function (x) { if (x) x.hk = ''; }); if (npOpen) showNow(false); go(eerste ? 'home' : 'inst'); paintPlayer(); paint(); }
+    for (var i = 0; i < STIJLEN.length; i += 4) (function (l) {
+      r.push({ h: Math.round(b * .5625) + 178, n: l.length, i: 0, snel: 1, ok: function (j) { kies(l[j][0]); }, build: function (d) {
+        return l.map(function (x, j) { var e = el('stk'), f = el('stb'); e.style.left = X0 + j * (b + g) + 'px'; e.style.width = b + 'px'; f.style.height = Math.round(b * .5625) + 'px'; f.style.backgroundImage = 'url(styles/' + PLAATJE[x[0]] + '.jpg)'; e.appendChild(f); e.appendChild(el('tn', _(x[1]))); e.appendChild(el('ts', _(x[2]))); d.appendChild(e); return e; }); } });
+      var n = l.findIndex(function (x) { return x[0] === stijl; }); if (n >= 0) { fr = r[r.length - 1]; fr.i = n; }
+    })(STIJLEN.slice(i, i + 4));
+    setRows(r); paint();
   }
-  function instellingen() {
-    var talen = { en: 'English', nl: 'Nederlands' };
+  function taalScherm() {
+    var l = Object.keys(TAALNAAM), N = 3, r = [];
+    for (var i = 0; i < l.length; i += N) (function (d3) {
+      r.push({ h: 112, n: d3.length, i: 0, snel: 1, build: function (d) { return d3.map(function (t, j) { var b = Math.floor((1920 - X0 - 148 - 2 * 24) / N), x = el('regel taalk'); x.style.left = X0 + j * (b + 24) + 'px'; x.style.width = b + 'px'; x.appendChild(el('rn', TAALNAAM[t])); if (t === taal) x.appendChild(el('rw', '✓')); d.appendChild(x); return x; }); },
+        ok: function (j) { taal = d3[j]; save('taal', taal); document.documentElement.lang = taal; maakHome(); landen = []; memo = {}; $('tabs').textContent = ''; $('zijfav').k = ''; paintPlayer.k = ''; paintPlayer(); go('inst', 2); } });
+    })(l.slice(i, i + N));
+    var n = l.indexOf(taal); fr = r[Math.floor(n / N)]; fr.i = n % N; setRows(r); paint();
+  }
+  function instellingen(start) {
     function regel(naam, waarde, doe) { return { h: 112, n: 1, i: 0, build: function (d) { var x = el('regel'); x.appendChild(el('rn', naam)); x.appendChild(el('rw', waarde)); d.appendChild(x); return [x]; }, ok: doe }; }
     function bouw(i) {
       var r = [regel(_('Stijl'), _(STIJLEN.filter(function (x) { return x[0] === stijl; })[0][1]), function () { go('stijl'); }),
         regel(_('Land voor Home'), cname(CC), function () { go('kies'); }),
-        regel(_('Taal'), talen[taal], function () { taal = taal === 'en' ? 'nl' : 'en'; save('taal', taal); maakHome(); $('tabs').textContent = ''; paintPlayer(); bouw(2); }),
+        regel(_('Taal'), TAALNAAM[taal], function () { go('taal'); }),
         regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(3); }),
         regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(4); }),
         regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(5); }),
@@ -635,7 +684,7 @@
         { h: 164, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info') + '\n' + _('Albumhoezen: de zender zelf of Cover Art Archive'))); return []; } }];
       fr = r[i]; setRows(r); paint();
     }
-    bouw(0);
+    bouw(start || 0);
   }
   var lastQ = '', qT;
   function searchScreen() {
@@ -660,6 +709,8 @@
   function paintPlayer() {
     var n = want ? nummer : null; if (scr.blok && scr.k === 'home') vulBlok(scr.blok);
     if (stijl === 'speler' && topZender()) { if (!BAR) { BAR = blok($('bar')); BAR.kn.forEach(function (e, i) { e.onclick = function () { doeKnop(i); }; }); BAR.hoes.onclick = function () { showNow(true); }; } vulBlok(BAR); }
+    if (stijl === 'vinyl' && topZender()) { if (!PL) PL = blok($('plaat')); vulBlok(PL); $('plaat').classList.toggle('draait', want && state === 'speelt'); }
+    if (scr.k === 'home' && !npOpen) rows.forEach(function (x) { if (x.schik && x.node) x.schik(); });
     if (!cur) return;
     $('mini').querySelector('b').textContent = cur.name;
     $('mini').querySelector('span').textContent = n && state === 'speelt' ? (n.a ? n.a + ' - ' : '') + n.t : { stil: _('Gestopt'), vullen: _('Buffer vullen…'), speelt: _('Live'), fout: _('Nu niet bereikbaar') }[state];
@@ -678,7 +729,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.4.2', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.5.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -697,7 +748,7 @@
     if (cur.hls || /\.m3u8/i.test(u) || /ogg|opus|flac/i.test(cur.codec)) return ['tv'];
     return kanApp ? window.MediaSource ? ['app', 'mse', 'tv'] : ['app', 'tv'] : window.MediaSource ? ['tv', 'mse'] : ['tv'];
   }
-  function nieuw() { titel = eindAdres = ''; nummer = null; hoesUrl = ''; vraagMis = 0; clearTimeout(vraagT); adressen = adresLijst(cur); ai = mi = 0; altGehad = false; stalls = 0; logs = []; t0log = Date.now(); doel = 5; setVol(1); }
+  function nieuw() { titel = eindAdres = planK = ''; plan = []; nummer = null; hoesUrl = ''; vraagMis = 0; clearTimeout(vraagT); adressen = adresLijst(cur); ai = mi = 0; altGehad = false; stalls = 0; logs = []; t0log = Date.now(); doel = 5; setVol(1); }
   function speeltNu() {
     if (!want || state === 'speelt') return; clearTimeout(watch); speelSinds = speelSinds || Date.now(); setState('speelt'); log(motor + ' playing'); clearTimeout(vraagT); vraagT = setTimeout(vraagNummer, 2500);
     clearTimeout(okT); okT = setTimeout(function () { rust(false); }, 3000);
@@ -755,7 +806,7 @@
     function lees() {
       if (dood) return;
       dienst('lees', { sid: sid }, function (x) {
-        if (dood) return; if (x.adres) eindAdres = x.adres; if (x.titel && x.titel !== titel) { titel = x.titel; zetNummer(titel, '', x.beeld); }
+        if (dood) return; if (x.adres) eindAdres = x.adres; if (x.titel && x.titel !== titel) { titel = x.titel; planNummer(titel, '', x.beeld, (x.voor || 0) / ((cur.br > 0 && cur.br < 400 ? cur.br : 128) * 125)); }
         if (x.type && !kop) { kop = true; cb.kop(x.type === 'unknown' ? '' : x.type); if (dood) return; }
         if (x.data) { var s = atob(x.data), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); cb.data(a); if (dood) return; }
         if (x.einde) { dood = true; return cb.klaar(x.fout || 'ended'); }
@@ -779,57 +830,86 @@
   /* Which song is playing? 1) from the stream itself 2) otherwise ask the station's server */
   /* Album cover for the song: 1) the picture the station sends along 2) Cover Art Archive, found through MusicBrainz.
      MusicBrainz asks for at most one request per second and a user agent with contact details; only our own service can send that. */
-  var hoesUrl = '', hoesC = {}, beeldVan = {}, mbTijd = 0, mbT;
+  var hoesUrl = '', hoesC = load('hoesC', {}), hoesBezig = {}, beeldVan = {}, mbTijd = 0;
+  function nk(n) { return (n.a + '|' + n.t).toLowerCase(); }
+  function nodig(n) { var k = nk(n); return want && hoesAan && (!!nummer && nk(nummer) === k || plan.some(function (x) { return x.n && nk(x.n) === k; })); }
+  function beurt(f) { var w = Math.max(0, mbTijd + 1500 - Date.now()); mbTijd = Date.now() + w; setTimeout(f, w); }
+  /* picture address in the station's own data: a plain address, or a parameter such as cover= or amgArtworkURL= */
+  function beeldUit(b, t) {
+    var m = /(?:amgArtworkURL|artworkURL|imageURL)="(https?:[^"]+)"/i.exec(t || '') || /(?:^|[?&;])(?:picture|cover|image|img|artwork|albumart|art|pic)\w*=(https?[^&;']+)/i.exec(b || ''), u = m ? m[1] : /^https?:\/\/[^\/]+\/./i.test(b || '') ? b : '';
+    try { if (/^https?%3a/i.test(u)) u = decodeURIComponent(u); } catch (e) {} return /logo|favicon/i.test(u) ? '' : u;
+  }
   function zoekHoes(n, beeld) {
-    var k = n.a + '|' + n.t, id = cur && cur.id; function zet(u) { hoesC[k] = u; if (!hoesAan) return; hoesBij(n, u); if (nummer === n && hoesUrl !== u) { hoesUrl = u; paintPlayer(); } }
-    hoesInfo = n.a ? '' : 'no artist'; if (!hoesAan) { hoesUrl = ''; return; } if (hoesC[k]) return zet(hoesC[k]);
-    if (nummer === n && hoesUrl) { hoesUrl = ''; paintPlayer(); }
-    function archief() { if (hoesC[k] != null || !n.a || nummer !== n) return; clearTimeout(mbT); mbT = setTimeout(function () { if (nummer === n) vraagArchief(n, zet); }, Math.max(300, mbTijd + 1500 - Date.now())); }
+    var k = nk(n), id = cur && cur.id, hier = !!nummer && nk(nummer) === k;
+    function zet(u, vast) {
+      hoesC[k] = u; delete hoesBezig[k]; if (u) hoesBij(n, u); if (nummer && nk(nummer) === k && hoesAan && hoesUrl !== u) { hoesUrl = u; paintPlayer(); }
+      if (vast) { var o = {}, l = Object.keys(hoesC).filter(function (x) { return /coverartarchive/.test(hoesC[x]); }).slice(-300); l.forEach(function (x) { o[x] = hoesC[x]; }); save('hoesC', o); }
+    }
+    if (hier) { hoesInfo = n.a ? hoesInfo : 'no artist'; if (!hoesAan) { hoesUrl = ''; return; } } if (!hoesAan) return;
+    if (hoesC[k] != null) { if (hier) hoesInfo = hoesC[k] ? 'known' : 'no cover found'; return zet(hoesC[k]); }
+    if (hier && hoesUrl) { hoesUrl = ''; paintPlayer(); }
+    if (hoesBezig[k]) return; hoesBezig[k] = 1;
+    function archief() { if (!n.a || !nodig(n)) { delete hoesBezig[k]; return; } vraagArchief(n, zet, function () { delete hoesBezig[k]; }); }
     /* the same picture for every song is the station's logo, not a cover */
     var bk = id + '|' + beeld, vast = beeldVan[bk] && beeldVan[bk] !== k; if (beeld && !vast) { beeldVan[bk] = k; tryImgNow(beeld, 150).then(function () { hoesInfo = 'station'; zet(beeld); }, archief); } else archief();
   }
   /* text from MusicBrainz: through our own service, otherwise through the browser; two more tries when it is busy */
   var hoesInfo = '';
   function vraagMB(q, ok, mis, keer) {
-    var url = 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=6&query=' + encodeURIComponent(q); mbTijd = Date.now();
+    var url = 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=6&query=' + encodeURIComponent(q);
     function goed(x) { var l; try { l = JSON.parse(x).recordings || []; } catch (e) { return fout('reply'); } ok(l); }
-    function fout(w) { hoesInfo = 'MusicBrainz: ' + w; if ((keer || 0) < 2) setTimeout(function () { vraagMB(q, ok, mis, (keer || 0) + 1); }, 4000); else mis(); }
+    function fout(w) { hoesInfo = 'MusicBrainz: ' + w; if ((keer || 0) < 2) setTimeout(function () { beurt(function () { vraagMB(q, ok, mis, (keer || 0) + 1); }); }, 2500); else mis(); }
     function zelf(w) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 15000); fetch(url, { signal: c.signal }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); }).then(function (x) { clearTimeout(t); goed(x); }).catch(function (e) { clearTimeout(t); fout(w || e.message || 'error'); }); }
     if (window.PalmServiceBridge) dienst('tekst', { url: url, ms: 15000 }, function (x) { goed(x.tekst || ''); }, function (w) { if (/^http 5/.test(w)) fout(w); else setTimeout(function () { zelf(w); }, 1500); }, 18000); else zelf();
   }
-  function vraagArchief(n, zet) {
-    function schoon(x) { return x.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function vraagArchief(n, zet, los) {
+    function schoon(x) { return x.replace(/[+\-!(){}\[\]^"~*?:\\\/&|]/g, ' ').replace(/\s+/g, ' ').trim(); }
     function kort(x) { return schoon(x.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\s-\s.*$/, '').replace(/\s(?:feat\.?|ft\.?|featuring)\s.*$/i, '')) || schoon(x); }
-    var t = kort(n.t), a = schoon(n.a.split(/\s(?:feat\.?|ft\.?|featuring|x|&|\+|vs\.?|with|and|en)\s|,|;|\//i)[0]) || schoon(n.a);
-    /* some stations send the title first */
-    var P = [[a, t], [kort(n.t), schoon(n.a)]], gezien = {};
-    if (!norm(a) || !norm(t)) return;
+    function eerst(x) { return schoon(x.split(/\s(?:feat\.?|ft\.?|featuring|x|&|\+|vs\.?|with|and|en|und|et|y|e)\s|,|;|\s\/\s/i)[0]) || schoon(x); }
+    var t = kort(n.t), a = eerst(n.a), heel = schoon(n.a), P = [], gezien = {}, gaf = false;
+    function q(a, t, los) { return los ? 'artist:(' + a + ') AND recording:(' + t + ')' : 'artist:"' + a + '" AND recording:"' + t + '"'; }
+    P.push([a, t, q(a, t)]); if (heel !== a) P.push([heel, t, q(heel, t)]); P.push([a, t, q(a.toLowerCase(), t.toLowerCase(), true)]); P.push([eerst(n.t), kort(n.a), q(eerst(n.t), kort(n.a)), 1]); /* some stations send the title first */
+    if (!norm(a) || !norm(t)) { hoesInfo = 'no cover found'; return zet(''); }
+    function gelijk(x, y) { return x === y || x.length > 2 && y.length > 2 && (x.indexOf(y) >= 0 || y.indexOf(x) >= 0); }
     (function poging(i) {
-      if (nummer !== n) return; if (i >= P.length) { hoesInfo = 'no cover found'; return zet(''); }
-      var na = norm(P[i][0]), nt = norm(P[i][1]); hoesInfo = 'searching';
-      vraagMB('artist:"' + P[i][0] + '" AND recording:"' + P[i][1] + '"', function (l) {
+      if (!nodig(n)) return los(); if (i >= P.length || P[i][3] && gaf) { hoesInfo = 'no cover found'; return zet(''); }
+      var na = norm(P[i][0]), nt = norm(P[i][1]); hoesInfo = 'searching ' + (i + 1);
+      beurt(function () { vraagMB(P[i][2], function (l) {
         var g = {}, c = [];
-        l.forEach(function (q) {
-          var b = norm((q['artist-credit'] || []).map(function (y) { return y.name || ''; }).join(' ')), qt = norm(q.title || ''); if (!b || b.indexOf(na) < 0 && na.indexOf(b) < 0 || qt.indexOf(nt) < 0 && nt.indexOf(qt) < 0) return;
-          (q.releases || []).forEach(function (y) { var h = y['release-group'] || {}; if (!h.id) return; var d = y.date || '9999', z = { id: h.id, w: ((h['secondary-types'] || []).length ? 2 : h['primary-type'] === 'Album' || h['primary-type'] === 'Single' ? 0 : 1) + (y.status && y.status !== 'Official' ? 3 : 0), d: d };
-            if (!g[h.id]) { g[h.id] = z; c.push(z); } else { if (d < g[h.id].d) g[h.id].d = d; if (z.w < g[h.id].w) g[h.id].w = z.w; } });
+        l.forEach(function (o) {
+          var b = norm((o['artist-credit'] || []).map(function (y) { return y.name || ''; }).join(' ')), qt = norm(o.title || ''); if (!gelijk(b, na) || !gelijk(qt, nt)) return; gaf = true;
+          (o.releases || []).forEach(function (y) { var h = y['release-group'] || {}; if (!h.id) return; var d = y.date || '9999', w = ((h['secondary-types'] || []).length ? 2 : h['primary-type'] === 'Album' || h['primary-type'] === 'Single' ? 0 : 1) + (y.status && y.status !== 'Official' ? 3 : 0);
+            if (!g[h.id]) c.push(g[h.id] = { id: h.id, w: w, d: d }); else { if (d < g[h.id].d) g[h.id].d = d; if (w < g[h.id].w) g[h.id].w = w; } });
         });
-        c = c.filter(function (z) { return !gezien[z.id]; }).sort(function (p, q) { return p.w - q.w || (p.d < q.d ? -1 : p.d > q.d ? 1 : 0); }).slice(0, 6);
+        c = c.filter(function (z) { return !gezien[z.id]; }).sort(function (p, q) { return p.w - q.w || (p.d < q.d ? -1 : p.d > q.d ? 1 : 0); }).slice(0, 8);
         (function volgende(j) {
-          if (nummer !== n) return; if (j >= c.length) return setTimeout(function () { poging(i + 1); }, Math.max(0, mbTijd + 1500 - Date.now()));
+          if (!nodig(n)) return los(); if (j >= c.length) return poging(i + 1);
           gezien[c[j].id] = 1; hoesInfo = 'loading ' + (j + 1) + '/' + c.length; var u = 'https://coverartarchive.org/release-group/' + c[j].id + '/front-500';
-          tryImgNow(u, 90, 25000).then(function () { hoesInfo = 'Cover Art Archive'; zet(u); }, function () { volgende(j + 1); });
+          tryImgNow(u, 90, 25000).then(function () { hoesInfo = 'Cover Art Archive'; zet(u, true); }, function () { volgende(j + 1); });
         })(0);
-      }, function () {});
+      }, los); });
     })(0);
   }
   var nummer = null, eindAdres = '', vraagT, vraagMis = 0;
-  function zetNummer(t, a, beeld) {
+  /* A title arrives together with sound that is still in the buffer. Show it when that sound is heard. */
+  var plan = [], planK = '';
+  function planNummer(t, a, beeld, extra) {
+    var k = t + '|' + (a || ''); if (k === planK) return !!t; planK = k; if (!nummer && !plan.length) return zetNummer(t, a, beeld);
+    var n = ontleed(t, a); plan.push({ s: bufSec() + (extra || 0), t: t, a: a, b: beeld, n: n }); if (n) zoekHoes(n, beeldUit(beeld, t)); return !!t; /* look for the cover early */
+  }
+  setInterval(function () {
+    if (!want || !plan.length || state !== 'speelt') return; var n = null; plan.forEach(function (x) { x.s -= .25; });
+    while (plan.length && plan[0].s <= 0) n = plan.shift(); if (n) zetNummer(n.t, n.a, n.b);
+  }, 250);
+  function ontleed(t, a) {
     t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^(.*?)\s*-?\s*text="([^"]*)"/.exec(t); if (m) { a = m[1]; t = m[2]; }
-    if (!a) { var i = t.indexOf(' - '); if (i > 0) { a = t.slice(0, i); t = t.slice(i + 3); } }
+    if (!a) { var i = t.search(/\s[-\u2013\u2014~]\s/); if (i > 0) { a = t.slice(0, i); t = t.slice(i + 3); } }
     a = String(a || '').trim(); t = t.replace(/^[-\s]+|[-\s]+$/g, '');
-    var n = !t || /^(unknown|n\/a|untitled|advert|reclame|spotblock)/i.test(t) || norm(t) === norm(cur.name) && !a || /^https?:/.test(t) ? null : { t: t, a: a };
-    if (JSON.stringify(n) === JSON.stringify(nummer)) return !!n; nummer = n; if (n) { gehoord(n); zoekHoes(n, /^https?:\/\//i.test(beeld || '') ? beeld : ''); } else hoesUrl = ''; paintPlayer(); return !!n;
+    return !t || /^(unknown|n\/a|untitled|advert|reclame|spotblock)/i.test(t) || norm(t) === norm(cur.name) && !a || /^https?:/.test(t) ? null : { t: t, a: a };
+  }
+  function zetNummer(t, a, beeld) {
+    var n = ontleed(t, a);
+    if (JSON.stringify(n) === JSON.stringify(nummer)) return !!n; nummer = n; if (n) { gehoord(n); zoekHoes(n, beeldUit(beeld, t)); } else hoesUrl = ''; paintPlayer(); return !!n;
   }
   function tekst(url, ok, mis) {
     function zelf() { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 8000); fetch(url, { signal: c.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (x) { clearTimeout(t); ok(x); }).catch(function () { mis(); }); }
@@ -843,11 +923,11 @@
     if (tr) [tr[1], tr[1].replace(/_?AAC$/i, '')].filter(function (x, i, a) { return a.indexOf(x) === i; }).forEach(function (mnt) {
       b.push(['https://np.tritondigital.com/public/nowplaying?mountName=' + mnt + '&numberToFetch=1&eventType=track', function (x) {
         function v(n) { var m = new RegExp('name="' + n + '"[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</property>').exec(x); return m ? ont(m[1]) : ''; }
-        var st = +v('cue_time_start'), t = v('cue_title'); return t && (!st || Date.now() - st < 900000) ? zetNummer(t, v('track_artist_name'), v('track_cover_url')) : (t && zetNummer(''), !!t); }]);
+        var st = +v('cue_time_start'), t = v('cue_title'); return t && (!st || Date.now() - st < 900000) ? planNummer(t, v('track_artist_name'), v('track_cover_url')) : (t && planNummer(''), !!t); }]);
     });
     else { var h = /^(https?:\/\/[^\/]+)(\/[^?#]*)?/.exec(e); if (h) {
-      b.push([h[1] + '/status-json.xsl', function (x) { var j = JSON.parse(x).icestats.source, l = [].concat(j || []), s = l.filter(function (q) { return q.listenurl && h[2] && q.listenurl.slice(-h[2].length) === h[2]; })[0] || (l.length === 1 ? l[0] : null); return !!s && zetNummer(s.title || s.yp_currently_playing, s.artist); }]);
-      b.push([h[1] + '/currentsong?sid=1', function (x) { return x.length < 250 && !/[<{]/.test(x) && zetNummer(x); }]); } }
+      b.push([h[1] + '/status-json.xsl', function (x) { var j = JSON.parse(x).icestats.source, l = [].concat(j || []), s = l.filter(function (q) { return q.listenurl && h[2] && q.listenurl.slice(-h[2].length) === h[2]; })[0] || (l.length === 1 ? l[0] : null); return !!s && planNummer(s.title || s.yp_currently_playing || '', s.artist); }]);
+      b.push([h[1] + '/currentsong?sid=1', function (x) { return x.length < 250 && !/[<{]/.test(x) && planNummer(x); }]); } }
     (function volgende(i) {
       function geldig() { return want && cur && cur.id === id && !titel; }
       if (!geldig()) return; if (i >= b.length) { vraagMis++; vraagT = setTimeout(vraagNummer, 20000); return; }
@@ -1063,6 +1143,7 @@
 
   /* ---------- controls ---------- */
   function arrow(k) {
+    scr.tik = 1;
     var dx = k === 39 ? 1 : k === 37 ? -1 : 0, dy = k === 40 ? 1 : k === 38 ? -1 : 0;
     if (scr.pak && !npOpen) { scr.schuif(dx, dy); return; }
     if (npOpen) { if (dx) { btnI = Math.max(0, Math.min(5, btnI + dx)); paintPlayer(); } else if (dy > 0) showNow(false); return; }
@@ -1099,6 +1180,7 @@
     if (scr.k === 'eigen') { if (veld()) return veld().blur(); return go('fav'); }
     if (scr.terug && scr.terug()) return;
     if (scr.k === 'land') return go('landen');
+    if (scr.k === 'taal') return go('inst', 2);
     if (scr.k === 'stijl') return go(scr.eerste ? 'home' : 'inst');
     if (scr.k === 'kies') { if (CC) return go('inst'); land2(GOK && cname(GOK) !== GOK ? GOK : 'NL'); return go('home'); }
     if (zone !== 'top') { zone = 'top'; tabI = TABS.findIndex(function (t) { return t[0] === scr.k; }); if (veld()) veld().blur(); return paint(); }
