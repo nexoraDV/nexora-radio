@@ -55,7 +55,7 @@ Does it work on your TV? Please open an issue with your model and webOS version.
 
 ## Install
 
-**[Download Nexora Radio 3.4.1 (.ipk)](../../raw/main/release/com.nexora.radio_3.4.1_all.ipk)** (public beta)
+**[Download Nexora Radio 3.4.2 (.ipk)](../../raw/main/release/com.nexora.radio_3.4.2_all.ipk)** (public beta)
 
 All versions are on the [releases page](../../releases).
 
@@ -80,7 +80,7 @@ Do not install the Developer Mode app on a rooted TV. The easiest way is [webOS 
 You can also copy the `.ipk` to the TV's `/tmp` yourself and run this on the TV:
 
 ```sh
-luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.4.1_all.ipk","subscribe":true}'
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.4.2_all.ipk","subscribe":true}'
 ```
 
 After that, the app can update itself: choose **Update now** when it finds a new version.
@@ -97,7 +97,7 @@ You need a rooted TV with Homebrew Channel, and your phone on the same network.
 4. Download the app to your phone and copy it to the TV:
 
 ```sh
-curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.4.1_all.ipk
+curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.4.2_all.ipk
 scp radio.ipk root@TV_IP:/tmp/radio.ipk
 ```
 

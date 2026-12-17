@@ -184,9 +184,9 @@
   function imgPump() {
     while (!rustig && imgBusy < 3 && imgQ.length) (function (j) { imgBusy++; tryImgNow(j[0], j[1]).then(j[2], j[3]).finally(function () { imgBusy--; imgPump(); }); })(imgQ.shift());
   }
-  function tryImgNow(url, min) {
+  function tryImgNow(url, min, ms) {
     return new Promise(function (ok, no) {
-      var im = new Image(), t = setTimeout(function () { im.src = ''; no(); }, 8000);
+      var im = new Image(), t = setTimeout(function () { im.src = ''; no(); }, ms || 8000);
       im.onload = function () { clearTimeout(t); if (im.naturalWidth >= min || /\.svg/i.test(url)) ok(im); else no(); };
       im.onerror = function () { clearTimeout(t); no(); };
       im.referrerPolicy = 'no-referrer'; im.src = url;
@@ -194,7 +194,7 @@
   }
   /* covers in the size the screen can really show: on a 4K TV the browser draws 2 dots per pixel */
   function schaal() { return Math.max(1, Math.min(2, window.devicePixelRatio || 1)); }
-  function hoesImg(u, px) { var n = Math.round(px * schaal() / 100) * 100, g = u.replace(/(coverartarchive\.org\/.*\/front)-\d+$/, '$1-' + (n > 700 ? 1200 : n > 250 ? 500 : 250)); return tryImgNow(g, 90).catch(function () { if (g === u) throw 0; return tryImgNow(u, 90); }); }
+  function hoesImg(u, px) { var n = Math.round(px * schaal() / 100) * 100, g = u.replace(/(coverartarchive\.org\/.*\/front)-\d+$/, '$1-' + (n > 700 ? 1200 : n > 250 ? 500 : 250)); var ms = /coverartarchive/.test(u) ? 25000 : 8000; return tryImgNow(g, 90, ms).catch(function () { if (g === u) throw 0; return tryImgNow(u, 90, ms); }); }
   function firstImg(l, min) { return l.reduce(function (p, u) { return p.catch(function () { return tryImg(u, min); }); }, Promise.reject()); }
   function norm(n) { return n.toLowerCase().normalize('NFD').replace(/\(.*?\)|\[.*?\]|\b(\d+\s*k(bps|bit)?|mp3|aac\+?|hd|hq|live|radio|fm)\b|[^\p{L}\p{N}]/gu, ''); }
   var twinQ = [], twinBusy = 0;
@@ -678,7 +678,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.4.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.4.2', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -741,10 +741,10 @@
   /* Fetching. On the TV through our own service (webOS 26 cuts off streams in the browser after 32 KB), otherwise through fetch.
      cb.kop(type text), cb.data(Uint8Array), cb.klaar(reason) */
   var sidT = Date.now() % 1e9, dienstMis = 0, bron = '', titel = '', bruggen = [];
-  function dienst(m, p, ok, mis) {
+  function dienst(m, p, ok, mis, ms) {
     var b, t, af = false; function einde() { af = true; clearTimeout(t); var i = bruggen.indexOf(b); if (i >= 0) bruggen.splice(i, 1); }
     try {
-      b = new PalmServiceBridge(); bruggen.push(b); t = setTimeout(function () { if (!af) { einde(); mis('no reply'); } }, 8000);
+      b = new PalmServiceBridge(); bruggen.push(b); t = setTimeout(function () { if (!af) { einde(); mis('no reply'); } }, ms || 8000);
       b.onservicecallback = function (x) { if (af) return; einde(); try { x = JSON.parse(x); } catch (e) { return mis('reply'); } if (x.returnValue === false) mis(x.errorText || 'error'); else ok(x); };
       b.call('luna://com.nexora.radio.service/' + m, JSON.stringify(p));
     } catch (e) { if (!af) { einde(); mis(e.message); } }
@@ -782,26 +782,46 @@
   var hoesUrl = '', hoesC = {}, beeldVan = {}, mbTijd = 0, mbT;
   function zoekHoes(n, beeld) {
     var k = n.a + '|' + n.t, id = cur && cur.id; function zet(u) { hoesC[k] = u; if (!hoesAan) return; hoesBij(n, u); if (nummer === n && hoesUrl !== u) { hoesUrl = u; paintPlayer(); } }
-    if (!hoesAan) { hoesUrl = ''; return; } if (hoesC[k]) return zet(hoesC[k]);
+    hoesInfo = n.a ? '' : 'no artist'; if (!hoesAan) { hoesUrl = ''; return; } if (hoesC[k]) return zet(hoesC[k]);
     if (nummer === n && hoesUrl) { hoesUrl = ''; paintPlayer(); }
-    function archief() { if (hoesC[k] != null || !n.a || nummer !== n) return; clearTimeout(mbT); mbT = setTimeout(function () { if (nummer === n) { mbTijd = Date.now(); vraagArchief(n, zet); } }, Math.max(300, mbTijd + 1500 - Date.now())); }
+    function archief() { if (hoesC[k] != null || !n.a || nummer !== n) return; clearTimeout(mbT); mbT = setTimeout(function () { if (nummer === n) vraagArchief(n, zet); }, Math.max(300, mbTijd + 1500 - Date.now())); }
     /* the same picture for every song is the station's logo, not a cover */
-    var bk = id + '|' + beeld, vast = beeldVan[bk] && beeldVan[bk] !== k; if (beeld && !vast) { beeldVan[bk] = k; tryImgNow(beeld, 150).then(function () { zet(beeld); }, archief); } else archief();
+    var bk = id + '|' + beeld, vast = beeldVan[bk] && beeldVan[bk] !== k; if (beeld && !vast) { beeldVan[bk] = k; tryImgNow(beeld, 150).then(function () { hoesInfo = 'station'; zet(beeld); }, archief); } else archief();
+  }
+  /* text from MusicBrainz: through our own service, otherwise through the browser; two more tries when it is busy */
+  var hoesInfo = '';
+  function vraagMB(q, ok, mis, keer) {
+    var url = 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=6&query=' + encodeURIComponent(q); mbTijd = Date.now();
+    function goed(x) { var l; try { l = JSON.parse(x).recordings || []; } catch (e) { return fout('reply'); } ok(l); }
+    function fout(w) { hoesInfo = 'MusicBrainz: ' + w; if ((keer || 0) < 2) setTimeout(function () { vraagMB(q, ok, mis, (keer || 0) + 1); }, 4000); else mis(); }
+    function zelf(w) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 15000); fetch(url, { signal: c.signal }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); }).then(function (x) { clearTimeout(t); goed(x); }).catch(function (e) { clearTimeout(t); fout(w || e.message || 'error'); }); }
+    if (window.PalmServiceBridge) dienst('tekst', { url: url, ms: 15000 }, function (x) { goed(x.tekst || ''); }, function (w) { if (/^http 5/.test(w)) fout(w); else setTimeout(function () { zelf(w); }, 1500); }, 18000); else zelf();
   }
   function vraagArchief(n, zet) {
-    function schoon(x) { return x.replace(/["\\]/g, ' ').trim(); }
-    var t = schoon(n.t.replace(/\(.*?\)|\[.*?\]/g, '')) || schoon(n.t), a = schoon(n.a.split(/\s(?:feat\.?|ft\.?|featuring|x|&|vs\.?)\s|,|;|\//i)[0]) || schoon(n.a), na = norm(a), nt = norm(t);
-    if (!window.PalmServiceBridge || !na || !nt) return;
-    dienst('tekst', { url: 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=8&query=' + encodeURIComponent('artist:"' + a + '" AND recording:"' + t + '" AND status:official') }, function (x) {
-      var l = [], g = {}, c = []; try { l = JSON.parse(x.tekst).recordings || []; } catch (e) { return; }
-      l.forEach(function (q) {
-        var b = norm((q['artist-credit'] || []).map(function (y) { return y.name || ''; }).join(' ')); if (!b || b.indexOf(na) < 0 && na.indexOf(b) < 0 || norm(q.title || '').indexOf(nt) !== 0) return;
-        (q.releases || []).forEach(function (y) { var h = y['release-group'] || {}; if (!h.id) return; var d = y.date || '9999', z = { id: h.id, w: (h['secondary-types'] || []).length ? 2 : h['primary-type'] === 'Album' || h['primary-type'] === 'Single' ? 0 : 1, d: d };
-          if (!g[h.id]) { g[h.id] = z; c.push(z); } else if (d < g[h.id].d) g[h.id].d = d; });
-      });
-      c.sort(function (p, q) { return p.w - q.w || (p.d < q.d ? -1 : p.d > q.d ? 1 : 0); });
-      (function volgende(i) { if (nummer !== n) return; if (i >= Math.min(c.length, 4)) return zet(''); var u = 'https://coverartarchive.org/release-group/' + c[i].id + '/front-500'; tryImgNow(u, 90).then(function () { zet(u); }, function () { volgende(i + 1); }); })(0);
-    }, function () {});
+    function schoon(x) { return x.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim(); }
+    function kort(x) { return schoon(x.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\s-\s.*$/, '').replace(/\s(?:feat\.?|ft\.?|featuring)\s.*$/i, '')) || schoon(x); }
+    var t = kort(n.t), a = schoon(n.a.split(/\s(?:feat\.?|ft\.?|featuring|x|&|\+|vs\.?|with|and|en)\s|,|;|\//i)[0]) || schoon(n.a);
+    /* some stations send the title first */
+    var P = [[a, t], [kort(n.t), schoon(n.a)]], gezien = {};
+    if (!norm(a) || !norm(t)) return;
+    (function poging(i) {
+      if (nummer !== n) return; if (i >= P.length) { hoesInfo = 'no cover found'; return zet(''); }
+      var na = norm(P[i][0]), nt = norm(P[i][1]); hoesInfo = 'searching';
+      vraagMB('artist:"' + P[i][0] + '" AND recording:"' + P[i][1] + '"', function (l) {
+        var g = {}, c = [];
+        l.forEach(function (q) {
+          var b = norm((q['artist-credit'] || []).map(function (y) { return y.name || ''; }).join(' ')), qt = norm(q.title || ''); if (!b || b.indexOf(na) < 0 && na.indexOf(b) < 0 || qt.indexOf(nt) < 0 && nt.indexOf(qt) < 0) return;
+          (q.releases || []).forEach(function (y) { var h = y['release-group'] || {}; if (!h.id) return; var d = y.date || '9999', z = { id: h.id, w: ((h['secondary-types'] || []).length ? 2 : h['primary-type'] === 'Album' || h['primary-type'] === 'Single' ? 0 : 1) + (y.status && y.status !== 'Official' ? 3 : 0), d: d };
+            if (!g[h.id]) { g[h.id] = z; c.push(z); } else { if (d < g[h.id].d) g[h.id].d = d; if (z.w < g[h.id].w) g[h.id].w = z.w; } });
+        });
+        c = c.filter(function (z) { return !gezien[z.id]; }).sort(function (p, q) { return p.w - q.w || (p.d < q.d ? -1 : p.d > q.d ? 1 : 0); }).slice(0, 6);
+        (function volgende(j) {
+          if (nummer !== n) return; if (j >= c.length) return setTimeout(function () { poging(i + 1); }, Math.max(0, mbTijd + 1500 - Date.now()));
+          gezien[c[j].id] = 1; hoesInfo = 'loading ' + (j + 1) + '/' + c.length; var u = 'https://coverartarchive.org/release-group/' + c[j].id + '/front-500';
+          tryImgNow(u, 90, 25000).then(function () { hoesInfo = 'Cover Art Archive'; zet(u); }, function () { volgende(j + 1); });
+        })(0);
+      }, function () {});
+    })(0);
   }
   var nummer = null, eindAdres = '', vraagT, vraagMis = 0;
   function zetNummer(t, a, beeld) {
@@ -1033,7 +1053,7 @@
   /* No screen saver of our own and no blocking: the TV's setting decides if and when it starts. */
   function tick() {
     $('diag').style.display = state === 'fout' || diagAan ? '' : 'none';
-    if (npOpen) $('diag').textContent = (want ? 'Buffer ' + Math.round(bufSec()) + ' s, dropouts: ' + stalls + ', player: ' + motor + (motor === 'tv' ? '' : '/' + bron) + ', ' : '') + 'screen ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + 'x' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + ', version ' + VERSIE + (logs.length && (state === 'fout' || logs.length > 2) ? '\n' + logs.slice(-7).join('\n') : '');
+    if (npOpen) $('diag').textContent = (want ? 'Buffer ' + Math.round(bufSec()) + ' s, dropouts: ' + stalls + ', player: ' + motor + (motor === 'tv' ? '' : '/' + bron) + ', ' : '') + 'screen ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + 'x' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + ', version ' + VERSIE + (want ? '\nSong: ' + (nummer ? nummer.a + ' / ' + nummer.t : 'not sent by the station') + ', cover: ' + (hoesAan ? hoesInfo || 'none' : 'off') : '') + (logs.length && (state === 'fout' || logs.length > 2) ? '\n' + logs.slice(-7).join('\n') : '');
     var d = new Date(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     if (tick.t !== t) { tick.t = t; [].forEach.call(document.querySelectorAll('.clk'), function (e) { e.textContent = t; });
       if (sleepEnd) paintPlayer(); }
