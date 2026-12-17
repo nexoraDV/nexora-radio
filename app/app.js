@@ -107,6 +107,8 @@
     "Uit": "Off",
     "Zenders: radio-browser.info": "Stations: radio-browser.info",
     "Versie {x}": "Version {x}",
+    "Albumhoezen tonen": "Show album covers",
+    "Albumhoezen: de zender zelf of Cover Art Archive": "Album covers: the station itself or Cover Art Archive",
     "Scan met je telefoon om dit nummer te zoeken in {x}.": "Scan with your phone to find this song in {x}.",
     "QR-code bij nummers opent": "Song QR code opens",
     "Volgorde wijzigen": "Change order",
@@ -192,7 +194,7 @@
   }
   /* covers in the size the screen can really show: on a 4K TV the browser draws 2 dots per pixel */
   function schaal() { return Math.max(1, Math.min(2, window.devicePixelRatio || 1)); }
-  function hoesImg(u, px) { var n = Math.round(px * schaal() / 100) * 100, g = u.replace(/\/\d+x\d+bb/, '/' + n + 'x' + n + 'bb'); return tryImgNow(g, 90).catch(function () { if (g === u) throw 0; return tryImgNow(u, 90); }); }
+  function hoesImg(u, px) { var n = Math.round(px * schaal() / 100) * 100, g = u.replace(/(coverartarchive\.org\/.*\/front)-\d+$/, '$1-' + (n > 700 ? 1200 : n > 250 ? 500 : 250)); return tryImgNow(g, 90).catch(function () { if (g === u) throw 0; return tryImgNow(u, 90); }); }
   function firstImg(l, min) { return l.reduce(function (p, u) { return p.catch(function () { return tryImg(u, min); }); }, Promise.reject()); }
   function norm(n) { return n.toLowerCase().normalize('NFD').replace(/\(.*?\)|\[.*?\]|\b(\d+\s*k(bps|bit)?|mp3|aac\+?|hd|hq|live|radio|fm)\b|[^\p{L}\p{N}]/gu, ''); }
   var twinQ = [], twinBusy = 0;
@@ -250,6 +252,8 @@
     }).catch(function () {}); };
     if (!later) box.zoek();
   }
+  /* stations removed at the request of a rights holder: 'station uuid': 1 */
+  var GEBLOKT = {};
   function slim(s) {
     return { id: s.stationuuid, name: (s.name || '').trim() || _('Naamloze zender'), url: s.url_resolved || s.url, url2: s.url,
       favicon: s.favicon || '', hp: s.homepage || '', tags: s.tags || '', cc: s.countrycode || '', br: s.bitrate || 0, codec: s.codec || '', hls: !!s.hls };
@@ -371,12 +375,13 @@
   }
   function find(q, sc) {
     return api('stations/search?hidebroken=true&' + q, sc.ctl.signal).then(function (l) {
-      var seen = {}; return { n: l.length, l: l.filter(function (s) { var ok = !seen[s.stationuuid] && (s.url_resolved || s.url); seen[s.stationuuid] = 1; return ok; }).map(slim) };
+      var seen = {}; return { n: l.length, l: l.filter(function (s) { var ok = !seen[s.stationuuid] && !GEBLOKT[s.stationuuid] && (s.url_resolved || s.url); seen[s.stationuuid] = 1; return ok; }).map(slim) };
     });
   }
 
   /* ---------- played and saved songs (stay on the TV) ---------- */
-  var gedraaid = load('gedraaid', []), bewaard = load('bewaard', []);
+  var gedraaid = load('gedraaid', []), bewaard = load('bewaard', []), hoesAan = load('hoezen', true);
+  gedraaid.concat(bewaard).forEach(function (n) { if (/mzstatic\.com/.test(n.u)) n.u = ''; }); /* covers from older versions */
   function sl(n) { return (n.a + '|' + n.t).toLowerCase(); }
   function isBewaard(n) { var k = sl(n); return bewaard.some(function (b) { return sl(b) === k; }); }
   function huidig() { var k = sl(nummer), g = gedraaid[0]; return g && sl(g) === k ? g : { t: nummer.t, a: nummer.a, u: hoesUrl, z: cur, d: Date.now() }; }
@@ -395,7 +400,7 @@
   function wanneer(d) { var x = new Date(d), u = ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2); return new Date().toDateString() === x.toDateString() ? u : x.getDate() + '/' + (x.getMonth() + 1) + ' ' + u; }
   function nrTegel(n) {
     var d = el('tile'), a = el('art'); art(a, n.z, true); var logo = a.zoek; d.art = a; d.appendChild(a);
-    a.zoek = function () { a.zoek = null; if (!n.u) return logo(); hoesImg(n.u, 250).then(function (im) { var i = im.cloneNode(); i.className = 'alb aan'; a.appendChild(i); }, logo); };
+    a.zoek = function () { a.zoek = null; if (!n.u || !hoesAan) return logo(); hoesImg(n.u, 250).then(function (im) { var i = im.cloneNode(); i.className = 'alb aan'; a.appendChild(i); }, logo); };
     if (isBewaard(n)) { var h = document.createElement('div'); h.innerHTML = svg('fav'); h.firstChild.setAttribute('class', 'heart'); d.appendChild(h.firstChild); }
     d.appendChild(el('tn', n.t)); d.appendChild(el('ts', n.a || n.z.name)); return d;
   }
@@ -411,7 +416,7 @@
   }
   function nrPopup(n) {
     var speelt = want && cur && cur.id === n.z.id, code = qr(n);
-    popup({ titel: n.t, sub: n.a, tekst: _('Gehoord op {x}', n.z.name) + ', ' + wanneer(n.d) + (code ? '\n\n' + _('Scan met je telefoon om dit nummer te zoeken in {x}.', DIENSTEN[qrI][0]) : ''), hoes: n.u, qr: code, knoppen: [
+    popup({ titel: n.t, sub: n.a, tekst: _('Gehoord op {x}', n.z.name) + ', ' + wanneer(n.d) + (code ? '\n\n' + _('Scan met je telefoon om dit nummer te zoeken in {x}.', DIENSTEN[qrI][0]) : ''), hoes: hoesAan && n.u, qr: code, knoppen: [
       [_(isBewaard(n) ? 'Niet meer bewaren' : 'Nummer bewaren'), function () { popDicht(); bewaar(n); }],
       speelt ? null : [_('Zender afspelen'), function () { popDicht(); play(n.z, [n.z]); }], [_('Sluiten'), popDicht]].filter(Boolean) });
   }
@@ -623,10 +628,11 @@
         regel(_('Land voor Home'), cname(CC), function () { go('kies'); }),
         regel(_('Taal'), talen[taal], function () { taal = taal === 'en' ? 'nl' : 'en'; save('taal', taal); maakHome(); $('tabs').textContent = ''; paintPlayer(); bouw(2); }),
         regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(3); }),
-        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(4); }),
-        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(5); }),
+        regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(4); }),
+        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(5); }),
+        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(6); }),
         regel(_('Zoeken naar updates'), nieuwste ? _('Update beschikbaar') + ': ' + nieuwste.v : _('Versie {x}', VERSIE), function () { zoekUpdate(true); }),
-        { h: 120, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info'))); return []; } }];
+        { h: 164, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info') + '\n' + _('Albumhoezen: de zender zelf of Cover Art Archive'))); return []; } }];
       fr = r[i]; setRows(r); paint();
     }
     bouw(0);
@@ -672,7 +678,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.4.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.4.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -749,7 +755,7 @@
     function lees() {
       if (dood) return;
       dienst('lees', { sid: sid }, function (x) {
-        if (dood) return; if (x.adres) eindAdres = x.adres; if (x.titel && x.titel !== titel) { titel = x.titel; zetNummer(titel); }
+        if (dood) return; if (x.adres) eindAdres = x.adres; if (x.titel && x.titel !== titel) { titel = x.titel; zetNummer(titel, '', x.beeld); }
         if (x.type && !kop) { kop = true; cb.kop(x.type === 'unknown' ? '' : x.type); if (dood) return; }
         if (x.data) { var s = atob(x.data), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); cb.data(a); if (dood) return; }
         if (x.einde) { dood = true; return cb.klaar(x.fout || 'ended'); }
@@ -771,26 +777,39 @@
   }
 
   /* Which song is playing? 1) from the stream itself 2) otherwise ask the station's server */
-  /* album cover for the song (iTunes Search, no account needed) */
-  var hoesUrl = '', hoesC = {};
-  function zoekHoes(n) {
-    var k = n.a + '|' + n.t; function zet(u) { hoesC[k] = u; hoesBij(n, u); if (nummer === n && hoesUrl !== u) { hoesUrl = u; paintPlayer(); } }
-    if (hoesC[k] != null) return zet(hoesC[k]); if (!n.a) return zet('');
-    var t = n.t.replace(/\(.*?\)|\[.*?\]/g, '').trim() || n.t, a = n.a.split(/\s(?:feat\.?|ft\.?|featuring|x|&|vs\.?)\s|,|;|\//i)[0].trim() || n.a;
-    tekst('https://itunes.apple.com/search?media=music&entity=song&limit=8&term=' + encodeURIComponent(a + ' ' + t), function (x) {
-      var l = []; try { l = JSON.parse(x).results; } catch (e) {} var na = norm(a), nt = norm(t);
-      var m = l.filter(function (q) { var b = norm(q.artistName || ''); return q.artworkUrl100 && b && na && (b.indexOf(na) >= 0 || na.indexOf(b) >= 0); });
-      m.sort(function (p, q) { return (norm(q.trackName || '').indexOf(nt) === 0) - (norm(p.trackName || '').indexOf(nt) === 0); });
-      zet(m[0] ? m[0].artworkUrl100.replace(/\/\d+x\d+bb/, '/600x600bb') : '');
-    }, function () { if (nummer === n && hoesUrl) { hoesUrl = ''; paintPlayer(); } });
+  /* Album cover for the song: 1) the picture the station sends along 2) Cover Art Archive, found through MusicBrainz.
+     MusicBrainz asks for at most one request per second and a user agent with contact details; only our own service can send that. */
+  var hoesUrl = '', hoesC = {}, beeldVan = {}, mbTijd = 0, mbT;
+  function zoekHoes(n, beeld) {
+    var k = n.a + '|' + n.t, id = cur && cur.id; function zet(u) { hoesC[k] = u; if (!hoesAan) return; hoesBij(n, u); if (nummer === n && hoesUrl !== u) { hoesUrl = u; paintPlayer(); } }
+    if (!hoesAan) { hoesUrl = ''; return; } if (hoesC[k]) return zet(hoesC[k]);
+    if (nummer === n && hoesUrl) { hoesUrl = ''; paintPlayer(); }
+    function archief() { if (hoesC[k] != null || !n.a || nummer !== n) return; clearTimeout(mbT); mbT = setTimeout(function () { if (nummer === n) { mbTijd = Date.now(); vraagArchief(n, zet); } }, Math.max(300, mbTijd + 1500 - Date.now())); }
+    /* the same picture for every song is the station's logo, not a cover */
+    var bk = id + '|' + beeld, vast = beeldVan[bk] && beeldVan[bk] !== k; if (beeld && !vast) { beeldVan[bk] = k; tryImgNow(beeld, 150).then(function () { zet(beeld); }, archief); } else archief();
+  }
+  function vraagArchief(n, zet) {
+    function schoon(x) { return x.replace(/["\\]/g, ' ').trim(); }
+    var t = schoon(n.t.replace(/\(.*?\)|\[.*?\]/g, '')) || schoon(n.t), a = schoon(n.a.split(/\s(?:feat\.?|ft\.?|featuring|x|&|vs\.?)\s|,|;|\//i)[0]) || schoon(n.a), na = norm(a), nt = norm(t);
+    if (!window.PalmServiceBridge || !na || !nt) return;
+    dienst('tekst', { url: 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=8&query=' + encodeURIComponent('artist:"' + a + '" AND recording:"' + t + '" AND status:official') }, function (x) {
+      var l = [], g = {}, c = []; try { l = JSON.parse(x.tekst).recordings || []; } catch (e) { return; }
+      l.forEach(function (q) {
+        var b = norm((q['artist-credit'] || []).map(function (y) { return y.name || ''; }).join(' ')); if (!b || b.indexOf(na) < 0 && na.indexOf(b) < 0 || norm(q.title || '').indexOf(nt) !== 0) return;
+        (q.releases || []).forEach(function (y) { var h = y['release-group'] || {}; if (!h.id) return; var d = y.date || '9999', z = { id: h.id, w: (h['secondary-types'] || []).length ? 2 : h['primary-type'] === 'Album' || h['primary-type'] === 'Single' ? 0 : 1, d: d };
+          if (!g[h.id]) { g[h.id] = z; c.push(z); } else if (d < g[h.id].d) g[h.id].d = d; });
+      });
+      c.sort(function (p, q) { return p.w - q.w || (p.d < q.d ? -1 : p.d > q.d ? 1 : 0); });
+      (function volgende(i) { if (nummer !== n) return; if (i >= Math.min(c.length, 4)) return zet(''); var u = 'https://coverartarchive.org/release-group/' + c[i].id + '/front-500'; tryImgNow(u, 90).then(function () { zet(u); }, function () { volgende(i + 1); }); })(0);
+    }, function () {});
   }
   var nummer = null, eindAdres = '', vraagT, vraagMis = 0;
-  function zetNummer(t, a) {
+  function zetNummer(t, a, beeld) {
     t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^(.*?)\s*-?\s*text="([^"]*)"/.exec(t); if (m) { a = m[1]; t = m[2]; }
     if (!a) { var i = t.indexOf(' - '); if (i > 0) { a = t.slice(0, i); t = t.slice(i + 3); } }
     a = String(a || '').trim(); t = t.replace(/^[-\s]+|[-\s]+$/g, '');
     var n = !t || /^(unknown|n\/a|untitled|advert|reclame|spotblock)/i.test(t) || norm(t) === norm(cur.name) && !a || /^https?:/.test(t) ? null : { t: t, a: a };
-    if (JSON.stringify(n) === JSON.stringify(nummer)) return !!n; nummer = n; if (n) { gehoord(n); zoekHoes(n); } else hoesUrl = ''; paintPlayer(); return !!n;
+    if (JSON.stringify(n) === JSON.stringify(nummer)) return !!n; nummer = n; if (n) { gehoord(n); zoekHoes(n, /^https?:\/\//i.test(beeld || '') ? beeld : ''); } else hoesUrl = ''; paintPlayer(); return !!n;
   }
   function tekst(url, ok, mis) {
     function zelf() { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 8000); fetch(url, { signal: c.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (x) { clearTimeout(t); ok(x); }).catch(function () { mis(); }); }
@@ -804,7 +823,7 @@
     if (tr) [tr[1], tr[1].replace(/_?AAC$/i, '')].filter(function (x, i, a) { return a.indexOf(x) === i; }).forEach(function (mnt) {
       b.push(['https://np.tritondigital.com/public/nowplaying?mountName=' + mnt + '&numberToFetch=1&eventType=track', function (x) {
         function v(n) { var m = new RegExp('name="' + n + '"[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</property>').exec(x); return m ? ont(m[1]) : ''; }
-        var st = +v('cue_time_start'), t = v('cue_title'); return t && (!st || Date.now() - st < 900000) ? zetNummer(t, v('track_artist_name')) : (t && zetNummer(''), !!t); }]);
+        var st = +v('cue_time_start'), t = v('cue_title'); return t && (!st || Date.now() - st < 900000) ? zetNummer(t, v('track_artist_name'), v('track_cover_url')) : (t && zetNummer(''), !!t); }]);
     });
     else { var h = /^(https?:\/\/[^\/]+)(\/[^?#]*)?/.exec(e); if (h) {
       b.push([h[1] + '/status-json.xsl', function (x) { var j = JSON.parse(x).icestats.source, l = [].concat(j || []), s = l.filter(function (q) { return q.listenurl && h[2] && q.listenurl.slice(-h[2].length) === h[2]; })[0] || (l.length === 1 ? l[0] : null); return !!s && zetNummer(s.title || s.yp_currently_playing, s.artist); }]);

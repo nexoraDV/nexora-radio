@@ -28,7 +28,7 @@ Internet radio for LG webOS TVs. Browse stations from every country, see what's 
 
 - Stations from around the world, from the free [Radio Browser](https://www.radio-browser.info/) directory
 - Home shows the most popular stations in your country, chosen on first start and changeable in Settings
-- Artist, song title and album cover, when they can be found
+- Artist, song title and album cover, when they can be found. You can turn covers off in Settings
 - The background takes on the colors of the cover or station logo
 - Songs: everything you just heard, with covers, and a list of songs you saved
 - Search, genres, favorites and recently played
@@ -55,7 +55,7 @@ Does it work on your TV? Please open an issue with your model and webOS version.
 
 ## Install
 
-**[Download Nexora Radio 3.4.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.4.0_all.ipk)** (public beta)
+**[Download Nexora Radio 3.4.1 (.ipk)](../../raw/main/release/com.nexora.radio_3.4.1_all.ipk)** (public beta)
 
 All versions are on the [releases page](../../releases).
 
@@ -80,7 +80,7 @@ Do not install the Developer Mode app on a rooted TV. The easiest way is [webOS 
 You can also copy the `.ipk` to the TV's `/tmp` yourself and run this on the TV:
 
 ```sh
-luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.4.0_all.ipk","subscribe":true}'
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.4.1_all.ipk","subscribe":true}'
 ```
 
 After that, the app can update itself: choose **Update now** when it finds a new version.
@@ -97,7 +97,7 @@ You need a rooted TV with Homebrew Channel, and your phone on the same network.
 4. Download the app to your phone and copy it to the TV:
 
 ```sh
-curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.4.0_all.ipk
+curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.4.1_all.ipk
 scp radio.ipk root@TV_IP:/tmp/radio.ipk
 ```
 
@@ -139,11 +139,19 @@ There is no account, analytics or advertising. Favorites, songs and settings sta
 - Radio Browser, for the station list. It also counts each play, which feeds the popularity ranking.
 - The station's own servers, for audio, logos and song titles
 - Triton Digital, for song titles of stations hosted there
-- Apple's iTunes Search, which receives the artist and title to find an album cover
+- MusicBrainz, which receives the artist and title to find an album, and the [Cover Art Archive](https://coverartarchive.org/) at the Internet Archive, for its cover. Only when the station sends no cover itself, and not when covers are turned off in Settings
 - GitHub, to check for a new version
 - Google and DuckDuckGo icon services, for the logo of a station that has none listed
 
 On old TVs without current certificates, the station list and audio may be fetched over unencrypted HTTP.
+
+## Rights holders
+
+Nexora Radio does not host, store, record or rebroadcast audio. It plays the streams that stations put online themselves and shows covers from the station or the Cover Art Archive. Station names, logos and covers belong to their owners.
+
+Do you own the rights to a station, logo or cover and want it removed? [Open an issue](../../issues) with the station name. I'll block the station in the next version of the app. To remove it from other apps too, contact [Radio Browser](https://www.radio-browser.info/), which runs the directory. For covers, you can also contact [MusicBrainz](https://musicbrainz.org/doc/Cover_Art_Archive).
+
+Nexora Radio is not affiliated with LG, Spotify, Apple, YouTube or any station.
 
 ## Build
 

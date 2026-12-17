@@ -3,6 +3,7 @@
    the app reads it in short pieces. No network port is opened: everything goes over the TV's internal bus. */
 var Service = require('webos-service'), http = require('http'), https = require('https'), URLm = require('url');
 var service = new Service('com.nexora.radio.service');
+var NAAM = 'NexoraRadio/3.4.1 ( https://github.com/nexoraDV/nexora-radio )'; /* MusicBrainz wants an app name with contact details */
 var MAX = 3 * 1024 * 1024, nu = null, actief = null;
 
 function sluit(s) { if (!s) return; s.weg = true; clearTimeout(s.stilT); if (s.req) s.req.destroy(); s.buf = []; s.n = 0; }
@@ -14,7 +15,7 @@ function haal(s, url, hop) {
   var u; try { u = URLm.parse(url); } catch (e) { return klaar(s, 'address'); }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return klaar(s, 'address');
   var req = s.req = (u.protocol === 'https:' ? https : http).get({ protocol: u.protocol, hostname: u.hostname, port: u.port, path: u.path || '/', auth: u.auth, agent: false,
-    headers: { 'User-Agent': 'NexoraRadio/3.1 (webOS)', 'Accept': '*/*', 'Icy-MetaData': '1', 'Connection': 'close' } }, function (res) {
+    headers: { 'User-Agent': 'NexoraRadio/3.4.1 (webOS)', 'Accept': '*/*', 'Icy-MetaData': '1', 'Connection': 'close' } }, function (res) {
     if (s.weg || s.req !== req) { req.destroy(); return; }
     if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { s.req = null; req.destroy(); return haal(s, URLm.resolve(url, res.headers.location), hop + 1); }
     if (res.statusCode !== 200) return klaar(s, 'http ' + res.statusCode);
@@ -34,7 +35,7 @@ function haal(s, url, hop) {
         if (tot > 0) { var k = Math.min(tot, b.length - i); bewaar(s, b.slice(i, i + k)); i += k; tot -= k; }
         else if (!meta) { nodig = b[i++] * 16; if (nodig) meta = []; else tot = mi; }
         else { var j = Math.min(nodig, b.length - i); meta.push(b.slice(i, i + j)); i += j; nodig -= j;
-          if (!nodig) { var m = /StreamTitle='([\s\S]*?)';/.exec(tekst(Buffer.concat(meta)).replace(/\0+$/, '')); if (m) s.titel = m[1].trim().slice(0, 200); meta = null; tot = mi; } }
+          if (!nodig) { var mt = tekst(Buffer.concat(meta)).replace(/\0+$/, ''), m = /StreamTitle='([\s\S]*?)';/.exec(mt), p = /StreamUrl='(https?:\/\/[^'\s]+\.(?:jpe?g|png|webp)(?:\?[^'\s]*)?)'/i.exec(mt); if (m) { s.titel = m[1].trim().slice(0, 200); s.beeld = p ? p[1].slice(0, 500) : ''; } meta = null; tot = mi; } }
       }
     });
     res.on('end', function () { klaar(s, 'ended'); }); res.on('aborted', function () { klaar(s, 'lost'); }); res.on('error', function () { klaar(s, 'lost'); });
@@ -56,13 +57,13 @@ service.register('open', function (m) {
 service.register('lees', function (m) {
   var s = nu; if (!s || s.sid !== m.payload.sid) return m.respond({ returnValue: false, errorText: 'no session' });
   var d = [], n = 0; while (s.buf.length && n < 49152) { var b = s.buf.shift(); d.push(b); n += b.length; s.n -= b.length; }
-  m.respond({ returnValue: true, type: s.type, adres: s.adres || '', titel: s.titel, data: n ? Buffer.concat(d).toString('base64') : '', einde: s.einde && !s.buf.length, fout: s.fout });
+  m.respond({ returnValue: true, type: s.type, adres: s.adres || '', titel: s.titel, beeld: s.beeld || '', data: n ? Buffer.concat(d).toString('base64') : '', einde: s.einde && !s.buf.length, fout: s.fout });
 });
 service.register('tekst', function (m) {
   var af = false; function uit(o) { if (!af) { af = true; m.respond(o); } }
   (function vraag(url, hop) {
     var u = URLm.parse(String(url || '')); if (hop > 4 || u.protocol !== 'http:' && u.protocol !== 'https:') return uit({ returnValue: false, errorText: 'address' });
-    var n = 0, d = [], q = (u.protocol === 'https:' ? https : http).get({ protocol: u.protocol, hostname: u.hostname, port: u.port, path: u.path || '/', agent: false, headers: { 'User-Agent': 'Mozilla/5.0 NexoraRadio/3.1', 'Connection': 'close' } }, function (res) {
+    var n = 0, d = [], q = (u.protocol === 'https:' ? https : http).get({ protocol: u.protocol, hostname: u.hostname, port: u.port, path: u.path || '/', agent: false, headers: { 'User-Agent': u.hostname === 'musicbrainz.org' ? NAAM : 'Mozilla/5.0 NexoraRadio/3.4.1', 'Connection': 'close' } }, function (res) {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { q.destroy(); return vraag(URLm.resolve(url, res.headers.location), hop + 1); }
       if (res.statusCode !== 200 || /audio|video/.test(res.headers['content-type'] || '')) { q.destroy(); return uit({ returnValue: false, errorText: 'http ' + res.statusCode }); }
       res.on('data', function (b) { d.push(b); n += b.length; if (n > 300000) { q.destroy(); uit({ returnValue: false, errorText: 'too large' }); } });
