@@ -6,8 +6,10 @@
   function save(k, v) { try { localStorage.setItem('nr.' + k, JSON.stringify(v)); } catch (e) {} }
   /* Texts: the Dutch sentence is the key. English is the default language. */
   var TAALNAAM = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski', tr: 'Türkçe', sv: 'Svenska', el: 'Ελληνικά' };
-  /* first start: the language of the TV when we have it */
-  var taal = load('taal', ''); if (!taal && !load('thuis', '')) { taal = (navigator.language || '').slice(0, 2).toLowerCase(); if (TAALNAAM[taal]) save('taal', taal); } if (!TAALNAAM[taal]) taal = 'en'; document.documentElement.lang = taal;
+  /* the language of the TV, unless another one was chosen in Settings */
+  var tvLoc = load('tvLoc', '') || navigator.language || ''; function tvTaal() { var t = tvLoc.slice(0, 2).toLowerCase(); return TAALNAAM[t] ? t : 'en'; }
+  if (!load('taalKeus', 0)) { if (load('taal', '') === tvTaal()) try { localStorage.removeItem('nr.taal'); } catch (e) {} save('taalKeus', 1); } /* older versions saved the TV language as if it was chosen */
+  var taal = load('taal', ''); if (!TAALNAAM[taal]) taal = tvTaal(); document.documentElement.lang = taal;
   var EN = {
     "Home": "Home",
     "Landen": "Countries",
@@ -31,6 +33,7 @@
     "Laatst geluisterd": "Recently played",
     "De zenders zijn niet bereikbaar. Controleer het internet van je tv en open Home opnieuw.": "The stations can't be reached. Check your TV's internet connection and open Home again.",
     "Zenders laden…": "Loading stations…",
+    "Zelfde als tv": "Same as TV",
     "Landen laden…": "Loading countries…",
     "{x} zender": "{x} station",
     "{x} zenders": "{x} stations",
@@ -456,7 +459,24 @@
 
   /* Home */
   var CC = load('thuis', ''), cache = {}, HOME;
-  var GOK = (/-([A-Z]{2})$/i.exec(navigator.language || '') || [0, ''])[1].toUpperCase(); /* suggestion based on the TV language */
+  function gokLand() { return load('tvLand', '') || (/-([A-Z]{2})$/i.exec(tvLoc) || [0, ''])[1].toUpperCase(); }
+  var GOK = gokLand(); /* suggestion based on the country or language of the TV */
+  function zetTaal(t) { taal = t; document.documentElement.lang = taal; maakHome(); landen = []; memo = {}; $('tabs').textContent = ''; $('zijfav').k = ''; paintPlayer.k = ''; paintPlayer(); }
+  /* ask the TV for its menu language and country */
+  function vraagTv() {
+    if (!window.PalmServiceBridge) return; var open = 2, klaar = false;
+    function pas() {
+      if (klaar) return; klaar = true; var t = load('taal', ''), g = gokLand(), w = scr.k; t = TAALNAAM[t] ? t : tvTaal(); var nieuwLand = !CC && g !== GOK; GOK = g;
+      if (t === taal && !(nieuwLand && w === 'kies') || pop || npOpen || !(w === 'home' || w === 'kies' || w === 'stijl')) return;
+      var eerste = scr.eerste; zetTaal(t); go(w, eerste);
+    }
+    function vraag(p, f) { var b = new PalmServiceBridge(); bruggen.push(b); b.onservicecallback = function (m) { bruggen = bruggen.filter(function (x) { return x !== b; }); try { f(JSON.parse(m).settings); } catch (e) {} if (!--open) pas(); }; b.call('luna://com.webos.settingsservice/getSystemSettings', JSON.stringify(p)); }
+    try {
+      vraag({ keys: ['localeInfo'] }, function (s) { var u = s.localeInfo.locales.UI; if (/^[a-z]{2}/i.test(u)) { tvLoc = u; save('tvLoc', u); } });
+      vraag({ category: 'option', keys: ['smartServiceCountryCode2'] }, function (s) { var c = String(s.smartServiceCountryCode2 || '').toUpperCase(); if (/^[A-Z]{2}$/.test(c) && cname(c) !== c) save('tvLand', c); });
+    } catch (e) {}
+    setTimeout(pas, 1500);
+  }
   function maakHome() {
     HOME = [[_('Populair in {x}', inLand(CC)), CC, ''], ['Hits', CC, 'hits'], ['Pop', CC, 'pop'], ['Dance', CC, 'dance'], ['Rock', CC, 'rock'], [_('Jaren 80'), CC, '80s'], ['Jazz', CC, 'jazz'], [_('Nieuws'), CC, 'news'], [_('Wereldwijd populair'), '', '']];
   }
@@ -667,12 +687,12 @@
     setRows(r); paint();
   }
   function taalScherm() {
-    var l = Object.keys(TAALNAAM), N = 3, r = [];
+    var l = ['tv'].concat(Object.keys(TAALNAAM)), N = 3, r = [], nu = TAALNAAM[load('taal', '')] ? taal : 'tv';
     for (var i = 0; i < l.length; i += N) (function (d3) {
-      r.push({ h: 112, n: d3.length, i: 0, snel: 1, build: function (d) { return d3.map(function (t, j) { var b = Math.floor((1920 - X0 - 148 - 2 * 24) / N), x = el('regel taalk'); x.style.left = X0 + j * (b + 24) + 'px'; x.style.width = b + 'px'; x.appendChild(el('rn', TAALNAAM[t])); if (t === taal) x.appendChild(el('rw', '✓')); d.appendChild(x); return x; }); },
-        ok: function (j) { taal = d3[j]; save('taal', taal); document.documentElement.lang = taal; maakHome(); landen = []; memo = {}; $('tabs').textContent = ''; $('zijfav').k = ''; paintPlayer.k = ''; paintPlayer(); go('inst', 2); } });
+      r.push({ h: 112, n: d3.length, i: 0, snel: 1, build: function (d) { return d3.map(function (t, j) { var b = Math.floor((1920 - X0 - 148 - 2 * 24) / N), x = el('regel taalk'); x.style.left = X0 + j * (b + 24) + 'px'; x.style.width = b + 'px'; x.appendChild(el('rn', t === 'tv' ? _('Zelfde als tv') : TAALNAAM[t])); if (t === nu) x.appendChild(el('rw', '✓')); d.appendChild(x); return x; }); },
+        ok: function (j) { var t = d3[j]; save('taal', t === 'tv' ? '' : t); zetTaal(t === 'tv' ? tvTaal() : t); go('inst', 2); } });
     })(l.slice(i, i + N));
-    var n = l.indexOf(taal); fr = r[Math.floor(n / N)]; fr.i = n % N; setRows(r); paint();
+    var n = l.indexOf(nu); fr = r[Math.floor(n / N)]; fr.i = n % N; setRows(r); paint();
   }
   function instellingen(start) {
     function regel(naam, waarde, doe) { return { h: 112, n: 1, i: 0, build: function (d) { var x = el('regel'); x.appendChild(el('rn', naam)); x.appendChild(el('rw', waarde)); d.appendChild(x); return [x]; }, ok: doe }; }
@@ -734,7 +754,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.6.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.6.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -1221,7 +1241,8 @@
   document.addEventListener('wheel', function (e) { moved = false; if (Date.now() - wT < 90 || npOpen || pop) return; wT = Date.now(); if (zone === 'top' && (e.deltaY < 0 || stijl === 'speler')) return; arrow(e.deltaY > 0 ? 40 : 38); });
   $('mini').onclick = function () { showNow(true); };
 
-  achtergrond('start', null, 255, false); paintPlayer(); tick(); go(CC ? 'home' : 'kies'); refreshServers();
+  achtergrond('start', null, 255, false); paintPlayer(); tick(); go(CC ? 'home' : 'kies'); refreshServers(); vraagTv();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) vraagTv(); });
   var vorige = load('versie', ''); if (vorige && vorige !== VERSIE) setTimeout(function () { toast(_('Bijgewerkt naar versie {x}', VERSIE)); }, 2500); save('versie', VERSIE);
   function autoUpdate() { if (!pop && CC && !scr.eerste && !veld() && scr.k !== 'eigen' && !scr.sorteer) zoekUpdate(false); }
   setTimeout(autoUpdate, 6000); setInterval(autoUpdate, 6 * 3600000);

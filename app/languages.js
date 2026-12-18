@@ -1,6 +1,7 @@
 /* Translations for Nexora Radio. The Dutch sentence is the key; English is in app.js. */
 var TALEN = {
  "de": {
+  "Zelfde als tv": "Wie der Fernseher",
   "Home": "Start",
   "Landen": "Länder",
   "Favorieten": "Favoriten",
@@ -132,6 +133,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gilt ab dem nächsten Titel auf diesem Sender"
  },
  "fr": {
+  "Zelfde als tv": "Comme la TV",
   "Home": "Accueil",
   "Landen": "Pays",
   "Favorieten": "Favoris",
@@ -263,6 +265,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "S'applique dès le prochain titre de cette station"
  },
  "es": {
+  "Zelfde als tv": "Igual que la TV",
   "Home": "Inicio",
   "Landen": "Países",
   "Favorieten": "Favoritos",
@@ -394,6 +397,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Se aplica desde la próxima canción de esta emisora"
  },
  "it": {
+  "Zelfde als tv": "Come la TV",
   "Home": "Home",
   "Landen": "Paesi",
   "Favorieten": "Preferiti",
@@ -525,6 +529,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Vale dal prossimo brano di questa stazione"
  },
  "pt": {
+  "Zelfde als tv": "Igual à TV",
   "Home": "Início",
   "Landen": "Países",
   "Favorieten": "Favoritos",
@@ -656,6 +661,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Aplica-se a partir da próxima música desta estação"
  },
  "pl": {
+  "Zelfde als tv": "Jak w telewizorze",
   "Home": "Start",
   "Landen": "Kraje",
   "Favorieten": "Ulubione",
@@ -787,6 +793,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Działa od następnego utworu na tej stacji"
  },
  "tr": {
+  "Zelfde als tv": "TV ile aynı",
   "Home": "Ana Sayfa",
   "Landen": "Ülkeler",
   "Favorieten": "Favoriler",
@@ -918,6 +925,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Bu istasyondaki bir sonraki şarkıdan itibaren geçerli"
  },
  "sv": {
+  "Zelfde als tv": "Samma som TV:n",
   "Home": "Hem",
   "Landen": "Länder",
   "Favorieten": "Favoriter",
@@ -1049,6 +1057,7 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gäller från nästa låt på stationen"
  },
  "el": {
+  "Zelfde als tv": "Όπως η τηλεόραση",
   "Home": "Αρχική",
   "Landen": "Χώρες",
   "Favorieten": "Αγαπημένα",
