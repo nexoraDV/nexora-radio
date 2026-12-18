@@ -1,3 +1,6 @@
+@font-face{font-family:Figtree;font-weight:400;src:url(fonts/commissioner-greek-400-normal.woff2);unicode-range:U+370-3FF}
+@font-face{font-family:Figtree;font-weight:600;src:url(fonts/commissioner-greek-600-normal.woff2);unicode-range:U+370-3FF}
+@font-face{font-family:Figtree;font-weight:800;src:url(fonts/commissioner-greek-800-normal.woff2);unicode-range:U+370-3FF}
 @font-face{font-family:Figtree;font-weight:400;src:url(fonts/figtree-latin-ext-400-normal.woff2);unicode-range:U+100-2AF,U+1E00-1EFF}
 @font-face{font-family:Figtree;font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2);unicode-range:U+0-FF,U+2000-206F,U+20AC}
 @font-face{font-family:Figtree;font-weight:600;src:url(fonts/figtree-latin-ext-600-normal.woff2);unicode-range:U+100-2AF,U+1E00-1EFF}

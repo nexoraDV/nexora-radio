@@ -5,7 +5,7 @@
   function load(k, d) { try { return JSON.parse(localStorage.getItem('nr.' + k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('nr.' + k, JSON.stringify(v)); } catch (e) {} }
   /* Texts: the Dutch sentence is the key. English is the default language. */
-  var TAALNAAM = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski', tr: 'Türkçe', sv: 'Svenska' };
+  var TAALNAAM = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski', tr: 'Türkçe', sv: 'Svenska', el: 'Ελληνικά' };
   /* first start: the language of the TV when we have it */
   var taal = load('taal', ''); if (!taal && !load('thuis', '')) { taal = (navigator.language || '').slice(0, 2).toLowerCase(); if (TAALNAAM[taal]) save('taal', taal); } if (!TAALNAAM[taal]) taal = 'en'; document.documentElement.lang = taal;
   var EN = {
@@ -734,7 +734,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.5.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.6.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
