@@ -2,8 +2,7 @@
 var TALEN = {
  "de": {
   "Echt zwart, rustig voor je scherm": "Echtes Schwarz, schont den Bildschirm",
-  "Kerst": "Weihnachten",
-  "Sneeuw, lichtjes en een kerstbal": "Schnee, Lichter und eine Christbaumkugel",
+  "Kerstversiering": "Weihnachtsdeko",
   "Zelfde als tv": "Wie der Fernseher",
   "Home": "Start",
   "Landen": "Länder",
@@ -137,8 +136,7 @@ var TALEN = {
  },
  "fr": {
   "Echt zwart, rustig voor je scherm": "Noir pur, doux pour l'écran",
-  "Kerst": "Noël",
-  "Sneeuw, lichtjes en een kerstbal": "Neige, guirlande et boule de Noël",
+  "Kerstversiering": "Décorations de Noël",
   "Zelfde als tv": "Comme la TV",
   "Home": "Accueil",
   "Landen": "Pays",
@@ -272,8 +270,7 @@ var TALEN = {
  },
  "es": {
   "Echt zwart, rustig voor je scherm": "Negro puro, cuida la pantalla",
-  "Kerst": "Navidad",
-  "Sneeuw, lichtjes en een kerstbal": "Nieve, luces y una bola de Navidad",
+  "Kerstversiering": "Decoración navideña",
   "Zelfde als tv": "Igual que la TV",
   "Home": "Inicio",
   "Landen": "Países",
@@ -407,8 +404,7 @@ var TALEN = {
  },
  "it": {
   "Echt zwart, rustig voor je scherm": "Nero puro, delicato sullo schermo",
-  "Kerst": "Natale",
-  "Sneeuw, lichtjes en een kerstbal": "Neve, luci e una pallina di Natale",
+  "Kerstversiering": "Decorazioni natalizie",
   "Zelfde als tv": "Come la TV",
   "Home": "Home",
   "Landen": "Paesi",
@@ -542,8 +538,7 @@ var TALEN = {
  },
  "pt": {
   "Echt zwart, rustig voor je scherm": "Preto puro, suave para o ecrã",
-  "Kerst": "Natal",
-  "Sneeuw, lichtjes en een kerstbal": "Neve, luzes e uma bola de Natal",
+  "Kerstversiering": "Decoração de Natal",
   "Zelfde als tv": "Igual à TV",
   "Home": "Início",
   "Landen": "Países",
@@ -677,8 +672,7 @@ var TALEN = {
  },
  "pl": {
   "Echt zwart, rustig voor je scherm": "Prawdziwa czerń, łagodna dla ekranu",
-  "Kerst": "Boże Narodzenie",
-  "Sneeuw, lichtjes en een kerstbal": "Śnieg, lampki i bombka",
+  "Kerstversiering": "Świąteczne dekoracje",
   "Zelfde als tv": "Jak w telewizorze",
   "Home": "Start",
   "Landen": "Kraje",
@@ -812,8 +806,7 @@ var TALEN = {
  },
  "tr": {
   "Echt zwart, rustig voor je scherm": "Gerçek siyah, ekranı yormaz",
-  "Kerst": "Noel",
-  "Sneeuw, lichtjes en een kerstbal": "Kar, ışıklar ve bir Noel topu",
+  "Kerstversiering": "Noel süslemeleri",
   "Zelfde als tv": "TV ile aynı",
   "Home": "Ana Sayfa",
   "Landen": "Ülkeler",
@@ -947,8 +940,7 @@ var TALEN = {
  },
  "sv": {
   "Echt zwart, rustig voor je scherm": "Äkta svart, skonsamt för skärmen",
-  "Kerst": "Jul",
-  "Sneeuw, lichtjes en een kerstbal": "Snö, ljus och en julgranskula",
+  "Kerstversiering": "Juldekorationer",
   "Zelfde als tv": "Samma som TV:n",
   "Home": "Hem",
   "Landen": "Länder",
@@ -1082,8 +1074,7 @@ var TALEN = {
  },
  "el": {
   "Echt zwart, rustig voor je scherm": "Απόλυτο μαύρο, ξεκούραστο για την οθόνη",
-  "Kerst": "Χριστούγεννα",
-  "Sneeuw, lichtjes en een kerstbal": "Χιόνι, φωτάκια και μια χριστουγεννιάτικη μπάλα",
+  "Kerstversiering": "Χριστουγεννιάτικη διακόσμηση",
   "Zelfde als tv": "Όπως η τηλεόραση",
   "Home": "Αρχική",
   "Landen": "Χώρες",

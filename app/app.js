@@ -35,8 +35,7 @@
     "Zenders laden…": "Loading stations…",
     "Zelfde als tv": "Same as TV",
     "Echt zwart, rustig voor je scherm": "True black, easy on your screen",
-    "Kerst": "Christmas",
-    "Sneeuw, lichtjes en een kerstbal": "Snow, lights and a bauble",
+    "Kerstversiering": "Christmas decorations",
     "Landen laden…": "Loading countries…",
     "{x} zender": "{x} station",
     "{x} zenders": "{x} stations",
@@ -314,8 +313,8 @@
   /* ---------- screens: a screen is a list of rows; only visible rows are in the DOM ---------- */
   var STIJLEN = [['glas', 'Glas', 'Grote hoes, zachte kleuren'], ['bios', 'Bioscoop', 'Donker, met beeld over het hele scherm'], ['speler', 'Muziekspeler', 'Menu links, speelbalk onderin'],
     ['vinyl', 'Vinyl', 'Draaiende plaat, warme kleuren'], ['licht', 'Licht', 'Lichte kaarten, rustig overdag'], ['galerij', 'Galerij', 'Blader door grote hoezen'], ['tuner', 'Tuner', 'Klassieke afstemschaal met naald'],
-    ['oled', 'OLED', 'Echt zwart, rustig voor je scherm'], ['kerst', 'Kerst', 'Sneeuw, lichtjes en een kerstbal']];
-  var PLAATJE = { glas: 'glass', bios: 'cinema', speler: 'player', vinyl: 'vinyl', licht: 'light', galerij: 'gallery', tuner: 'tuner', oled: 'oled', kerst: 'christmas' }, PL = null;
+    ['oled', 'OLED', 'Echt zwart, rustig voor je scherm']];
+  var PLAATJE = { glas: 'glass', bios: 'cinema', speler: 'player', vinyl: 'vinyl', licht: 'light', galerij: 'gallery', tuner: 'tuner', oled: 'oled' }, PL = null;
   var stijl, COLS, STEP, X0, Y0, MID, ONDER, RT, RG, RL; /* columns, step, left, top, middle, bottom edge, row heights */
   function zetStijl(n) {
     if (!STIJLEN.some(function (x) { return x[0] === n; })) n = 'glas'; stijl = n;
@@ -323,23 +322,24 @@
     COLS = m[0]; STEP = m[1]; X0 = m[2]; Y0 = m[3]; MID = m[4]; ONDER = m[5]; RT = m[6]; RG = m[7]; RL = m[8]; document.documentElement.className = 'st-' + n; feest();
   }
   /* Vinyl: on Home the record fills the left half, so there is room for four columns */
-  /* Christmas: snow on one small canvas, about 30 pictures per second */
-  var feestT = 0, rustT = 0;
+  /* Christmas decoration, on top of any style: lights, a hat on the cover and snow on one small canvas, about 30 pictures per second */
+  var feestT = 0, rustT = 0, kerst = load('kerst', false);
   function feest() {
     var c = $('feest'), x = c.getContext('2d'), W = c.width, H = c.height, l = [], vorig = 0; cancelAnimationFrame(feestT); clearInterval(rustT); x.clearRect(0, 0, W, H);
-    document.body.classList.remove('stilstand'); document.body.style.transform = '';
+    document.body.classList.remove('stilstand'); document.body.style.transform = ''; document.body.classList.toggle('kerst', kerst);
     if (stijl === 'oled') { toetsT = Date.now(); rustT = setInterval(function () { /* nobody presses a button: dim and move a little, so nothing burns in */
-      var uit = Date.now() - toetsT > 120000, m = Math.floor(Date.now() / 60000); document.body.classList.toggle('stilstand', uit); document.body.style.transform = uit ? 'translate(' + [0, 6, 10, 6, 0, -6, -10, -6][m % 8] + 'px,' + [-6, -3, 0, 4, 6, 4, 0, -3][m % 8] + 'px)' : ''; }, 2000); return; }
-    if (stijl !== 'kerst') return;
+      var uit = Date.now() - toetsT > 120000, m = Math.floor(Date.now() / 60000); document.body.classList.toggle('stilstand', uit); document.body.style.transform = uit ? 'translate(' + [0, 6, 10, 6, 0, -6, -10, -6][m % 8] + 'px,' + [-6, -3, 0, 4, 6, 4, 0, -3][m % 8] + 'px)' : ''; }, 2000); }
+    if (!kerst) return;
     if (!$('slinger').firstChild) for (var b = 0; b < 25; b++) { var i = document.createElement('i'), q = (b % 5) / 4; i.style.left = 20 + b * 78 + 'px'; i.style.top = 6 + Math.round(34 * 4 * q * (1 - q)) + 'px'; i.className = 'k' + b % 4; i.style.animationDelay = -(b * 7 % 11) / 3 + 's'; $('slinger').appendChild(i); }
     for (var n = 0; n < 80; n++) l.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.pow(Math.random(), 2) * 2.6, f: Math.random() * 6.3 });
     (function beeldje(t) {
       feestT = requestAnimationFrame(beeldje); if (document.hidden || !t || t - vorig < 30) return; var d = Math.min(3, (t - vorig) / 33); vorig = t; x.clearRect(0, 0, W, H);
-      x.fillStyle = '#fff'; l.forEach(function (p) { p.y += (.25 + p.r * .34) * d; p.x += Math.sin(t / 1900 + p.f) * .28 * d; if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; } x.globalAlpha = .25 + p.r * .16; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }); x.globalAlpha = 1;
+      x.fillStyle = stijl === 'licht' ? '#8fa3b8' : '#fff'; l.forEach(function (p) { p.y += (.25 + p.r * .34) * d; p.x += Math.sin(t / 1900 + p.f) * .28 * d; if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; } x.globalAlpha = .25 + p.r * .16; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }); x.globalAlpha = 1;
     })(0);
   }
   var toetsT = Date.now(); document.addEventListener('keydown', function () { toetsT = Date.now(); if (stijl === 'oled') { document.body.classList.remove('stilstand'); document.body.style.transform = ''; } }, true);
   function indeling(k) { document.documentElement.classList.toggle('thuis', k === 'home'); if (stijl === 'vinyl') { var h = k === 'home'; COLS = h ? 4 : 7; STEP = h ? 224 : 236; X0 = h ? 1010 : 148; } }
+  if (load('stijl', '') === 'kerst') { kerst = true; save('kerst', true); save('stijl', 'glas'); } /* it was a style of its own in 3.7.0 */
   zetStijl(load('stijl', 'glas'));
   var TABS = [['home', 'Home'], ['landen', 'Landen'], ['fav', 'Favorieten'], ['nrs', 'Nummers'], ['zoek', 'Zoeken'], ['inst', 'Instellingen']];
   var scr = { k: '' }, rows = [], fr = null, zone = 'body', tabI = 0, offY = 0, landen = [], memo = {}, moved = false;
@@ -711,7 +711,7 @@
     var l = ['tv'].concat(Object.keys(TAALNAAM)), N = 3, r = [], nu = TAALNAAM[load('taal', '')] ? taal : 'tv';
     for (var i = 0; i < l.length; i += N) (function (d3) {
       r.push({ h: 112, n: d3.length, i: 0, snel: 1, build: function (d) { return d3.map(function (t, j) { var b = Math.floor((1920 - X0 - 148 - 2 * 24) / N), x = el('regel taalk'); x.style.left = X0 + j * (b + 24) + 'px'; x.style.width = b + 'px'; x.appendChild(el('rn', t === 'tv' ? _('Zelfde als tv') : TAALNAAM[t])); if (t === nu) x.appendChild(el('rw', '✓')); d.appendChild(x); return x; }); },
-        ok: function (j) { var t = d3[j]; save('taal', t === 'tv' ? '' : t); zetTaal(t === 'tv' ? tvTaal() : t); go('inst', 2); } });
+        ok: function (j) { var t = d3[j]; save('taal', t === 'tv' ? '' : t); zetTaal(t === 'tv' ? tvTaal() : t); go('inst', 3); } });
     })(l.slice(i, i + N));
     var n = l.indexOf(nu); fr = r[Math.floor(n / N)]; fr.i = n % N; setRows(r); paint();
   }
@@ -719,13 +719,14 @@
     function regel(naam, waarde, doe) { return { h: 112, n: 1, i: 0, build: function (d) { var x = el('regel'); x.appendChild(el('rn', naam)); x.appendChild(el('rw', waarde)); d.appendChild(x); return [x]; }, ok: doe }; }
     function bouw(i) {
       var r = [regel(_('Stijl'), _(STIJLEN.filter(function (x) { return x[0] === stijl; })[0][1]), function () { go('stijl'); }),
+        regel(_('Kerstversiering'), _(kerst ? 'Aan' : 'Uit'), function () { kerst = !kerst; save('kerst', kerst); feest(); bouw(1); }),
         regel(_('Land voor Home'), cname(CC), function () { go('kies'); }),
         regel(_('Taal'), TAALNAAM[taal], function () { go('taal'); }),
-        regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(3); }),
-        regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(4); }),
-        regel(_('Titels bij alle zenders later tonen'), laterAlle + ' s', function () { laterAlle = volgendeStap(laterAlle); save('titelAlle', laterAlle); bouw(5); }),
-        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(6); }),
-        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(7); }),
+        regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(4); }),
+        regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(5); }),
+        regel(_('Titels bij alle zenders later tonen'), laterAlle + ' s', function () { laterAlle = volgendeStap(laterAlle); save('titelAlle', laterAlle); bouw(6); }),
+        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(7); }),
+        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(8); }),
         regel(_('Zoeken naar updates'), nieuwste ? _('Update beschikbaar') + ': ' + nieuwste.v : _('Versie {x}', VERSIE), function () { zoekUpdate(true); }),
         { h: 164, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info') + '\n' + _('Albumhoezen: de zender zelf of Cover Art Archive'))); return []; } }];
       fr = r[i]; setRows(r); paint();
@@ -775,7 +776,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.7.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.7.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -1173,7 +1174,7 @@
   }
   function cycleSleep() { sleepI = (sleepI + 1) % SLEEP.length; sleepEnd = SLEEP[sleepI] ? Date.now() + SLEEP[sleepI] * 60000 : 0; toast(sleepEnd ? _('Radio stopt over {x} minuten', SLEEP[sleepI]) : _('Slaaptimer uit')); }
   function showNow(on) {
-    if (on && !cur) return; npOpen = on; btnI = 1; $('now').className = on ? 'show' : ''; document.body.className = on ? 'np' : ''; paintPlayer(); if (on) paint(true);
+    if (on && !cur) return; npOpen = on; btnI = 1; $('now').className = on ? 'show' : ''; document.body.classList.toggle('np', !!on); paintPlayer(); if (on) paint(true);
     if (!on) { if (scr.k === 'home' && scr.draw) scr.draw(); else paint(); }
   }
 
@@ -1287,7 +1288,7 @@
     if (scr.k === 'eigen') { if (veld()) return veld().blur(); return go('fav'); }
     if (scr.terug && scr.terug()) return;
     if (scr.k === 'land') return go('landen');
-    if (scr.k === 'taal') return go('inst', 2);
+    if (scr.k === 'taal') return go('inst', 3);
     if (scr.k === 'stijl') return go(scr.eerste ? 'home' : 'inst');
     if (scr.k === 'kies') { if (CC) return go('inst'); land2(GOK && cname(GOK) !== GOK ? GOK : 'NL'); return go('home'); }
     if (zone !== 'top') { zone = 'top'; tabI = TABS.findIndex(function (t) { return t[0] === scr.k; }); if (veld()) veld().blur(); return paint(); }
