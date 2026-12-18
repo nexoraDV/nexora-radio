@@ -1,0 +1,34 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1
+  },
+  "packages": [
+    {
+      "id": "com.nexora.radio",
+      "title": "Nexora Radio",
+      "iconUri": "https://raw.githubusercontent.com/nexoraDV/nexora-radio/main/app/largeIcon.png",
+      "pool": "main",
+      "category": "multimedia",
+      "shortDescription": "Internet radio from around the world, with song titles, covers and eight styles (public beta)",
+      "fullDescriptionUrl": "https://raw.githubusercontent.com/nexoraDV/nexora-radio/main/homebrew/description.html",
+      "manifest": {
+        "id": "com.nexora.radio",
+        "title": "Nexora Radio",
+        "iconUri": "https://raw.githubusercontent.com/nexoraDV/nexora-radio/main/app/largeIcon.png",
+        "version": "3.7.1",
+        "type": "web",
+        "appDescription": "Internet radio",
+        "rootRequired": false,
+        "sourceUrl": "https://github.com/nexoraDV/nexora-radio",
+        "ipkUrl": "https://github.com/nexoraDV/nexora-radio/releases/download/v3.7.1/com.nexora.radio_3.7.1_all.ipk",
+        "ipkHash": {
+          "sha256": "4b37b1ae4cd1929d062945c34c7fa178612abfaf6bfcb187ebc60e84b127c0cb"
+        },
+        "ipkSize": 1341642
+      }
+    }
+  ]
+}

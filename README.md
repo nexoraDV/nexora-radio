@@ -80,7 +80,29 @@ All versions are on the [releases page](../../releases).
 
 Developer Mode expires after a while. Extend the session in the Developer Mode app now and then, or the app disappears.
 
-**Rooted TV, with Homebrew Channel**
+**Rooted TV, straight from Homebrew Channel**
+
+Add this repository once and Nexora Radio shows up in Homebrew Channel, where you can install and update it without a computer:
+
+1. On the TV, open Homebrew Channel and choose the gear icon.
+2. Choose **Add repository** and enter this address:
+
+```
+https://raw.githubusercontent.com/nexoraDV/nexora-radio/main/homebrew.json
+```
+
+3. Go back to the list, open **Nexora Radio** and choose **Install**.
+4. Restart the TV after the first install so it picks up the background service.
+
+Don't want to type the address with the remote? If SSH is on, run this on the TV and Homebrew Channel opens with the address filled in:
+
+```sh
+luna-send-pub -n 1 'luna://com.webos.applicationManager/launch' '{"id":"org.webosbrew.hbchannel","params":{"launchMode":"addRepository","url":"https://raw.githubusercontent.com/nexoraDV/nexora-radio/main/homebrew.json"}}'
+```
+
+This is the app's own repository, not the official one at repo.webosbrew.org.
+
+**Rooted TV, with webOS Dev Manager**
 
 Do not install the Developer Mode app on a rooted TV. The easiest way is [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) on a Windows, Mac or Linux computer:
 
@@ -182,6 +204,7 @@ The package appears in `release/`. `app/` is the TV app, `service/` is the backg
 1. Change the version in `app/appinfo.json`, `service/package.json` and `VERSIE` in `app/app.js`, and in the install commands in this README. Then build.
 2. On GitHub, create a release with the tag `v` plus that version, for example `v3.8.0`.
 3. Attach the `.ipk` and describe what's new. That text appears in the app's pop-up.
+4. `homebrew.json`, the repository for Homebrew Channel, follows by itself (see `.github/workflows/homebrew.yml`).
 
 The app looks at the latest release six seconds after it starts and every six hours after that. Drafts and pre-releases are ignored. Homebrew Channel checks the file against the SHA-256 digest that GitHub lists for it.
 

@@ -1,0 +1,30 @@
+name: Homebrew repository
+# After every release, point homebrew.json at the newest version. Homebrew Channel reads that file.
+on:
+  release:
+    types: [published, released, edited, deleted]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: homebrew
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Write homebrew.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          node homebrew/update.js "$RUNNER_TEMP/release.json"
+      - name: Save
+        run: |
+          git diff --quiet -- homebrew.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add homebrew.json
+          git commit -m "Homebrew repository: $(node -p "require('./homebrew.json').packages[0].manifest.version")"
+          git push
