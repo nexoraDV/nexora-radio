@@ -280,3 +280,26 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .cf .art .alb{z-index:1}.cf .art:after{z-index:2}
 
 #pKnoppen{flex-wrap:wrap}#pKnoppen .pill{margin-bottom:14px}
+
+/* 3.7: OLED and Christmas */
+#feest,#slinger{display:none;position:absolute;left:0;top:0;pointer-events:none}#feest{width:1920px;height:1080px}
+.st-kerst #feest,.st-kerst #slinger{display:block}
+.st-oled .bg,.st-kerst .bg{display:none}
+.st-oled,.st-oled body{background:#000}.st-oled .gloed,.st-oled .hoes:after{display:none}
+.st-oled .hoes .art,.st-oled .hoes .alb,.st-oled .tile .art,.st-oled .flag,.st-oled .tile.foc .art,.st-oled .tile.foc .flag{box-shadow:none}
+.st-oled #tabs,.st-oled #mini{background:#000;box-shadow:inset 0 0 0 1.5px #2b2b2b}.st-oled .licht{background:#262626}.st-oled .licht.foc{background:#d8d8d8}
+.st-oled .tt,.st-oled .lh b,.st-oled .kt{color:#e6e6e6}.st-oled .tn,.st-oled .tab,.st-oled .row h2,.st-oled .clk{color:#cfcfcf}.st-oled .tab.foc{color:#000}.st-oled .ts,.st-oled .ar,.st-oled .rw{color:#9a9a9a}
+.st-oled .kn,.st-oled .pill,.st-oled .zs,.st-oled .regel,.st-oled .invoer{background:#141414;box-shadow:inset 0 0 0 1.5px #2b2b2b;color:#dedede}.st-oled .pill.sel,.st-oled .kn.act{background:#333}.st-oled .zs.mis{background:#8e2a21}
+.st-oled .kn.foc,.st-oled .pill.foc,.st-oled .regel.foc,.st-oled #mini.foc{background:#d8d8d8;color:#000;box-shadow:none}.st-oled .tile:before{border-color:#d8d8d8}
+.st-oled #pop{background:rgba(0,0,0,.86)}.st-oled #pVak{background:#0d0d0d;box-shadow:inset 0 0 0 1.5px #2b2b2b}.st-oled #toast{background:#d8d8d8}
+.st-oled body{transition:opacity 2s,transform 2s}.st-oled body.stilstand{opacity:.42}
+.st-kerst body{background:#0d2a1e radial-gradient(1500px 900px at 480px 420px,#1d5a3e,#113524 55%,#0a1f16)}
+#slinger{width:1920px;height:60px}#slinger:before{content:"";position:absolute;left:0;top:0;width:1960px;height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='44'%3E%3Cpath d='M0 2Q195 78 390 2' fill='none' stroke='%23071812' stroke-width='4'/%3E%3C/svg%3E") 20px 0 repeat-x}
+#slinger i{position:absolute;width:17px;height:25px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;animation:lampje 3.6s ease-in-out infinite}#slinger .k0{background:#ff5a4a;color:#ff5a4a}#slinger .k1{background:#ffd166;color:#ffd166}#slinger .k2{background:#6fe3a1;color:#6fe3a1}#slinger .k3{background:#7cc4ff;color:#7cc4ff}#slinger i{box-shadow:0 0 22px 3px currentColor}
+@keyframes lampje{0%,100%{opacity:1}50%{opacity:.38}}
+.st-kerst #top{top:14px}.st-kerst #tabs,.st-kerst #mini{background:rgba(6,24,16,.72)}
+.st-kerst .hoes .art,.st-kerst .hoes .alb,.st-kerst #now .hoes .art,.st-kerst .hoes:after{border-radius:50%}.st-kerst .hoes{width:440px;height:440px;margin:44px 24px 0 20px}.st-kerst #now .hoes{width:560px;height:560px}.st-kerst .gloed{display:none}
+.st-kerst .hoes:after{z-index:2;box-shadow:inset 0 0 0 5px rgba(255,214,130,.85),inset -34px -40px 80px rgba(0,0,0,.42),inset 26px 26px 70px rgba(255,255,255,.22)}
+.st-kerst .hoes:before{content:"";position:absolute;z-index:3;left:50%;top:-38px;width:78px;height:46px;margin-left:-39px;border-radius:12px 12px 6px 6px;background:linear-gradient(90deg,#b98525,#ffe3a0 45%,#c08a2a);box-shadow:0 -400px 0 -37px #ffe3a0}
+.st-kerst .hoes .art:before{content:none}.st-kerst .kn.foc,.st-kerst .pill.foc,.st-kerst .regel.foc,.st-kerst .licht.foc,.st-kerst #mini.foc{background:#fff3da;color:#8a1420}.st-kerst .tab.foc{color:#8a1420}
+.st-kerst .kn.groot{background:#c22634}.st-kerst .kn.groot.foc{background:#fff3da}.st-kerst .zs.aan{background:#c22634}.st-kerst .tile:before{border-color:#ffd98c}.st-kerst #pVak{background:#123a29}.st-kerst .ar{color:#ffe2ae}

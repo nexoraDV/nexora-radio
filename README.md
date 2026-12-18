@@ -19,6 +19,8 @@ Internet radio for LG webOS TVs. Browse stations from every country, see what's 
 | ![Vinyl](screenshots/vinyl.png) | ![Light](screenshots/light.png) |
 | **Gallery** | **Tuner** |
 | ![Gallery](screenshots/gallery.png) | ![Tuner](screenshots/tuner.png) |
+| **OLED** | **Christmas** |
+| ![OLED](screenshots/oled.png) | ![Christmas](screenshots/christmas.png) |
 
 | Songs | Countries |
 |---|---|
@@ -34,14 +36,15 @@ Internet radio for LG webOS TVs. Browse stations from every country, see what's 
 
 - Stations from around the world, from the free [Radio Browser](https://www.radio-browser.info/) directory
 - Home shows the most popular stations in your country, chosen on first start and changeable in Settings
-- Artist, song title and album cover, when they can be found. You can turn covers off in Settings
+- Artist and song title, when the station sends them, with the album cover. If no cover can be found, the app draws its own with the artist and title. You can turn covers off in Settings
+- Picks up where it was when the connection drops, without playing the last seconds twice
 - The background takes on the colors of the cover or station logo
 - Station sends its titles too early? Press the music note while it plays and choose "Show titles later", in steps of 5 seconds. In Settings you can do the same for all stations
 - Songs: everything you just heard, with covers, and a list of songs you saved
 - Search, genres, favorites and recently played
 - Sharp text and covers on TVs that render apps at 4K
 - Sleep timer (15 to 90 minutes)
-- Seven styles to choose from: Glass, Cinema, Player, Vinyl, Light, Gallery and Tuner
+- Nine styles to choose from: Glass, Cinema, Player, Vinyl, Light, Gallery, Tuner, OLED (true black, dims when you leave it alone) and Christmas
 - QR code for every song: scan it to find the song in Spotify, Apple Music or YouTube Music
 - Put your favorites in your own order
 - Add your own station with a stream address
@@ -63,7 +66,7 @@ Does it work on your TV? Please open an issue with your model and webOS version.
 
 ## Install
 
-**[Download Nexora Radio 3.6.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.6.0_all.ipk)** (public beta)
+**[Download Nexora Radio 3.7.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.7.0_all.ipk)** (public beta)
 
 All versions are on the [releases page](../../releases).
 
@@ -88,7 +91,7 @@ Do not install the Developer Mode app on a rooted TV. The easiest way is [webOS 
 You can also copy the `.ipk` to the TV's `/tmp` yourself and run this on the TV:
 
 ```sh
-luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.6.0_all.ipk","subscribe":true}'
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.7.0_all.ipk","subscribe":true}'
 ```
 
 After that, the app can update itself: choose **Update now** when it finds a new version.
@@ -105,7 +108,7 @@ You need a rooted TV with Homebrew Channel, and your phone on the same network.
 4. Download the app to your phone and copy it to the TV:
 
 ```sh
-curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.6.0_all.ipk
+curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.7.0_all.ipk
 scp radio.ipk root@TV_IP:/tmp/radio.ipk
 ```
 
@@ -176,7 +179,7 @@ The package appears in `release/`. `app/` is the TV app, `service/` is the backg
 ## Publish an update
 
 1. Change the version in `app/appinfo.json`, `service/package.json` and `VERSIE` in `app/app.js`, and in the install commands in this README. Then build.
-2. On GitHub, create a release with the tag `v` plus that version, for example `v3.7.0`.
+2. On GitHub, create a release with the tag `v` plus that version, for example `v3.8.0`.
 3. Attach the `.ipk` and describe what's new. That text appears in the app's pop-up.
 
 The app looks at the latest release six seconds after it starts and every six hours after that. Drafts and pre-releases are ignored. Homebrew Channel checks the file against the SHA-256 digest that GitHub lists for it.

@@ -1,6 +1,9 @@
 /* Translations for Nexora Radio. The Dutch sentence is the key; English is in app.js. */
 var TALEN = {
  "de": {
+  "Echt zwart, rustig voor je scherm": "Echtes Schwarz, schont den Bildschirm",
+  "Kerst": "Weihnachten",
+  "Sneeuw, lichtjes en een kerstbal": "Schnee, Lichter und eine Christbaumkugel",
   "Zelfde als tv": "Wie der Fernseher",
   "Home": "Start",
   "Landen": "Länder",
@@ -133,6 +136,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gilt ab dem nächsten Titel auf diesem Sender"
  },
  "fr": {
+  "Echt zwart, rustig voor je scherm": "Noir pur, doux pour l'écran",
+  "Kerst": "Noël",
+  "Sneeuw, lichtjes en een kerstbal": "Neige, guirlande et boule de Noël",
   "Zelfde als tv": "Comme la TV",
   "Home": "Accueil",
   "Landen": "Pays",
@@ -265,6 +271,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "S'applique dès le prochain titre de cette station"
  },
  "es": {
+  "Echt zwart, rustig voor je scherm": "Negro puro, cuida la pantalla",
+  "Kerst": "Navidad",
+  "Sneeuw, lichtjes en een kerstbal": "Nieve, luces y una bola de Navidad",
   "Zelfde als tv": "Igual que la TV",
   "Home": "Inicio",
   "Landen": "Países",
@@ -397,6 +406,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Se aplica desde la próxima canción de esta emisora"
  },
  "it": {
+  "Echt zwart, rustig voor je scherm": "Nero puro, delicato sullo schermo",
+  "Kerst": "Natale",
+  "Sneeuw, lichtjes en een kerstbal": "Neve, luci e una pallina di Natale",
   "Zelfde als tv": "Come la TV",
   "Home": "Home",
   "Landen": "Paesi",
@@ -529,6 +541,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Vale dal prossimo brano di questa stazione"
  },
  "pt": {
+  "Echt zwart, rustig voor je scherm": "Preto puro, suave para o ecrã",
+  "Kerst": "Natal",
+  "Sneeuw, lichtjes en een kerstbal": "Neve, luzes e uma bola de Natal",
   "Zelfde als tv": "Igual à TV",
   "Home": "Início",
   "Landen": "Países",
@@ -661,6 +676,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Aplica-se a partir da próxima música desta estação"
  },
  "pl": {
+  "Echt zwart, rustig voor je scherm": "Prawdziwa czerń, łagodna dla ekranu",
+  "Kerst": "Boże Narodzenie",
+  "Sneeuw, lichtjes en een kerstbal": "Śnieg, lampki i bombka",
   "Zelfde als tv": "Jak w telewizorze",
   "Home": "Start",
   "Landen": "Kraje",
@@ -793,6 +811,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Działa od następnego utworu na tej stacji"
  },
  "tr": {
+  "Echt zwart, rustig voor je scherm": "Gerçek siyah, ekranı yormaz",
+  "Kerst": "Noel",
+  "Sneeuw, lichtjes en een kerstbal": "Kar, ışıklar ve bir Noel topu",
   "Zelfde als tv": "TV ile aynı",
   "Home": "Ana Sayfa",
   "Landen": "Ülkeler",
@@ -925,6 +946,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Bu istasyondaki bir sonraki şarkıdan itibaren geçerli"
  },
  "sv": {
+  "Echt zwart, rustig voor je scherm": "Äkta svart, skonsamt för skärmen",
+  "Kerst": "Jul",
+  "Sneeuw, lichtjes en een kerstbal": "Snö, ljus och en julgranskula",
   "Zelfde als tv": "Samma som TV:n",
   "Home": "Hem",
   "Landen": "Länder",
@@ -1057,6 +1081,9 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gäller från nästa låt på stationen"
  },
  "el": {
+  "Echt zwart, rustig voor je scherm": "Απόλυτο μαύρο, ξεκούραστο για την οθόνη",
+  "Kerst": "Χριστούγεννα",
+  "Sneeuw, lichtjes en een kerstbal": "Χιόνι, φωτάκια και μια χριστουγεννιάτικη μπάλα",
   "Zelfde als tv": "Όπως η τηλεόραση",
   "Home": "Αρχική",
   "Landen": "Χώρες",
