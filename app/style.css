@@ -304,3 +304,8 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .kerst #now .hoes:before{left:-74px;top:-100px;width:226px;height:192px}.kerst #bar .hoes:before,.st-vinyl .kerst .hoes:before{display:none}
 .st-licht .kerst #slinger:before{filter:none}.st-oled body.kerst.stilstand #slinger i{animation:none}
 #zwart{display:none;position:absolute;left:-40px;top:-40px;width:2000px;height:1160px;background:#000;z-index:99}#zwart.aan{display:block}
+
+/* country list: no shadows on the flags, only on the chosen one, so scrolling stays smooth */
+.tile.land .flag{box-shadow:none}.tile.land.foc .flag{box-shadow:0 22px 44px rgba(0,0,0,.45)}
+.row{contain:layout style}
+#body{will-change:transform}

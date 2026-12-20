@@ -6,7 +6,7 @@
 | [mpg123](https://www.mpg123.de/), compiled into mpg123-decoder | MP3 decoding | LGPL 2.1 |
 | [simple-yenc](https://github.com/eshaz/simple-yenc), part of mpg123-decoder | Unpacking the decoder | MIT |
 | [web-worker](https://github.com/eshaz/web-worker), used by mpg123-decoder | Background threads | Apache 2.0 |
-| [flag-icons](https://github.com/lipis/flag-icons) | Flags | MIT |
+| [flag-icons](https://github.com/lipis/flag-icons) | Flags, turned into small PNG images | MIT |
 | [Figtree](https://github.com/erikdkennedy/figtree) | Font | SIL OFL 1.1 |
 | [Commissioner](https://github.com/kosbarts/Commissioner) | Font for Greek and Cyrillic letters | SIL OFL 1.1 |
 | [core-js](https://github.com/zloirock/core-js), [whatwg-fetch](https://github.com/JakeChampion/fetch), [abortcontroller-polyfill](https://github.com/mo/abortcontroller-polyfill) | Support for older TVs | MIT |

@@ -343,7 +343,7 @@
     screen: 'M5.5 4H21a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-.9 1.4L19.8 15.600H20.300V6.200H10.400L8.200 4zM2.100 1.300L22.700 21.900 21.200 23.400 17.600 19.800H3A1.500 1.500 0 0 1 1.500 18.300V5.500Q1.500 4.600 2 4.200L.6 2.800zM3.700 5.900V15.600H13.400zM7 21h10v1.800H7z' };
   function svg(n) { return '<svg viewBox="0 0 24 24"><path d="' + P[n] + '"/></svg>'; }
   function pill(icon, txt, cls) { var d = el('pill' + (cls || '')); if (icon) d.innerHTML = svg(icon); if (txt) { var s = document.createElement('span'); s.textContent = txt; d.appendChild(s); } return d; }
-  function flag(cc) { var f = el('flag'); f.style.backgroundImage = 'url(flags/' + cc.toLowerCase() + '.svg)'; return f; }
+  function flag(cc) { var f = el('flag'); f.style.backgroundImage = 'url(flags/' + cc.toLowerCase() + '.png)'; return f; }
   /* background: the cover (or logo), blurred across the whole screen */
   var bgK = '', bgOn = 'bgB';
   var beeldOn = 0;
@@ -391,7 +391,7 @@
   function indeling(k) { document.documentElement.classList.toggle('thuis', k === 'home'); if (stijl === 'vinyl') { var h = k === 'home'; COLS = h ? 4 : 7; STEP = h ? 224 : 236; X0 = h ? 1010 : 148; } }
   if (load('stijl', '') === 'kerst') { kerst = true; save('kerst', true); save('stijl', 'glas'); } /* it was a style of its own in 3.7.0 */
   zetStijl(load('stijl', 'glas'));
-  var TABS = [['home', 'Home'], ['landen', 'Landen'], ['fav', 'Favorieten'], ['nrs', 'Nummers'], ['zoek', 'Zoeken'], ['inst', 'Instellingen']];
+  var TABS = [['home', 'Home'], ['fav', 'Favorieten'], ['nrs', 'Nummers'], ['zoek', 'Zoeken'], ['landen', 'Landen'], ['inst', 'Instellingen']];
   var scr = { k: '' }, rows = [], fr = null, zone = 'body', tabI = 0, offY = 0, landen = [], memo = {}, moved = false;
 
   function tile(s, withCountry) {
@@ -828,7 +828,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.9.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.9.2', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
