@@ -189,6 +189,8 @@ If `scp` fails with an `sftp-server` or `subsystem` error, use `scp -O` instead.
 | ![QR code](screenshots/qr.png) | ![Sorting](screenshots/sort.png) |
 | **Stations in a country** | **Choosing a style** |
 | ![Country](screenshots/country.png) | ![Styles](screenshots/styles.png) |
+| **Settings** | |
+| ![Settings](screenshots/settings.png) | |
 
 *The screenshots use made-up stations, songs, covers and station counts. The app shows live data.*
 
