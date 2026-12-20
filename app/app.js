@@ -34,6 +34,8 @@
     "De zenders zijn niet bereikbaar. Controleer het internet van je tv en open Home opnieuw.": "The stations can't be reached. Check your TV's internet connection and open Home again.",
     "Zenders laden…": "Loading stations…",
     "Zelfde als tv": "Same as TV",
+    "na {x} min": "after {x} min",
+    "Scherm uit tijdens het luisteren": "Turn the screen off while listening",
     "Nu ook via Homebrew Channel": "Now in Homebrew Channel too",
     "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Add Nexora Radio there as a repository. You can then install and update the app in Homebrew Channel too.",
     "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel opens with the address filled in. Choose Add repository there.",
@@ -337,7 +339,8 @@
   function toast(t) { $('toast').textContent = t; $('toast').className = 'show'; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').className = ''; }, 2600); }
 
   var P = { song: 'M9 17.5A3.2 3.2 0 1 1 6.8 14.5V4.6L20 2v12.8a3.2 3.2 0 1 1-2.2-3V7.1L9 8.8z', prev: 'M6 5h3v14H6zM20 5v14L9 12z', play: 'M7 4v16l13-8z', stop: 'M6 6h12v12H6z', next: 'M15 5h3v14h-3zM4 5v14l11-7z',
-    fav: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z', sleep: 'M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z' };
+    fav: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z', sleep: 'M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z',
+    screen: 'M5.5 4H21a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-.9 1.4L19.8 15.600H20.300V6.200H10.400L8.200 4zM2.100 1.300L22.700 21.900 21.200 23.400 17.600 19.800H3A1.500 1.500 0 0 1 1.500 18.300V5.500Q1.500 4.600 2 4.200L.6 2.800zM3.700 5.900V15.600H13.400zM7 21h10v1.800H7z' };
   function svg(n) { return '<svg viewBox="0 0 24 24"><path d="' + P[n] + '"/></svg>'; }
   function pill(icon, txt, cls) { var d = el('pill' + (cls || '')); if (icon) d.innerHTML = svg(icon); if (txt) { var s = document.createElement('span'); s.textContent = txt; d.appendChild(s); } return d; }
   function flag(cc) { var f = el('flag'); f.style.backgroundImage = 'url(flags/' + cc.toLowerCase() + '.svg)'; return f; }
@@ -557,7 +560,7 @@
     d.hoes = el('hoes'); d.gloed = document.createElement('canvas'); d.gloed.className = 'gloed'; d.gloed.width = d.gloed.height = 96; d.hoes.appendChild(d.gloed); d.hart = el('art'); d.hoes.appendChild(d.hart); d.appendChild(d.hoes); var inf = el('inf'), z = el('zl');
     d.logo = el('art'); d.naam = el('zn'); d.stat = el('zs'); d.eq = el('eq'); for (var q = 0; q < 4; q++) d.eq.appendChild(document.createElement('i')); d.st = document.createElement('span'); d.stat.appendChild(d.eq); d.stat.appendChild(d.st); z.appendChild(d.logo); z.appendChild(d.naam); z.appendChild(d.stat); inf.appendChild(z);
     d.tt = el('tt'); d.ar = el('ar'); d.ex = el('ex'); inf.appendChild(d.tt); inf.appendChild(d.ar); inf.appendChild(d.ex); var k = el('kns'); inf.appendChild(k); d.appendChild(inf);
-    d.kn = ['prev', 'play', 'next', 'fav', 'song', 'sleep'].map(function (n, i) { var b = el('kn' + (i === 1 ? ' groot' : i === 3 ? ' los' : '')); k.appendChild(b); return b; }); vulBlok(d); return d;
+    d.kn = ['prev', 'play', 'next', 'fav', 'song', 'sleep', 'screen'].map(function (n, i) { var b = el('kn' + (i === 1 ? ' groot' : i === 3 ? ' los' : '')); k.appendChild(b); return b; }); vulBlok(d); return d;
   }
   function vulBlok(d) {
     var s = topZender(); if (!s) return; var nu = cur && s.id === cur.id, n = nu && want ? nummer : null;
@@ -758,7 +761,7 @@
     var l = ['tv'].concat(Object.keys(TAALNAAM)), N = 3, r = [], nu = TAALNAAM[load('taal', '')] ? taal : 'tv';
     for (var i = 0; i < l.length; i += N) (function (d3) {
       r.push({ h: 112, n: d3.length, i: 0, snel: 1, build: function (d) { return d3.map(function (t, j) { var b = Math.floor((1920 - X0 - 148 - 2 * 24) / N), x = el('regel taalk'); x.style.left = X0 + j * (b + 24) + 'px'; x.style.width = b + 'px'; x.appendChild(el('rn', t === 'tv' ? _('Zelfde als tv') : TAALNAAM[t])); if (t === nu) x.appendChild(el('rw', '✓')); d.appendChild(x); return x; }); },
-        ok: function (j) { var t = d3[j]; save('taal', t === 'tv' ? '' : t); zetTaal(t === 'tv' ? tvTaal() : t); go('inst', 3); } });
+        ok: function (j) { var t = d3[j]; save('taal', t === 'tv' ? '' : t); zetTaal(t === 'tv' ? tvTaal() : t); go('inst', 4); } });
     })(l.slice(i, i + N));
     var n = l.indexOf(nu); fr = r[Math.floor(n / N)]; fr.i = n % N; setRows(r); paint();
   }
@@ -767,13 +770,14 @@
     function bouw(i) {
       var r = [regel(_('Stijl'), _(STIJLEN.filter(function (x) { return x[0] === stijl; })[0][1]), function () { go('stijl'); }),
         regel(_('Kerstversiering'), _(kerst ? 'Aan' : 'Uit'), function () { kerst = !kerst; save('kerst', kerst); feest(); bouw(1); }),
+        regel(_('Scherm uit tijdens het luisteren'), uitNa ? _('na {x} min', uitNa) : _('Uit'), function () { uitNa = UITNA[(UITNA.indexOf(uitNa) + 1) % UITNA.length]; save('uitNa', uitNa); bouw(2); }),
         regel(_('Land voor Home'), cname(CC), function () { go('kies'); }),
         regel(_('Taal'), TAALNAAM[taal], function () { go('taal'); }),
-        regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(4); }),
-        regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(5); }),
-        regel(_('Titels bij alle zenders later tonen'), laterAlle + ' s', function () { laterAlle = volgendeStap(laterAlle); save('titelAlle', laterAlle); bouw(6); }),
-        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(7); }),
-        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(8); }),
+        regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(5); }),
+        regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(6); }),
+        regel(_('Titels bij alle zenders later tonen'), laterAlle + ' s', function () { laterAlle = volgendeStap(laterAlle); save('titelAlle', laterAlle); bouw(7); }),
+        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(8); }),
+        regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(9); }),
         regel(_('Toevoegen aan Homebrew Channel'), '', function () { homebrewMelding(); }),
         regel(_('Zoeken naar updates'), nieuwste ? _('Update beschikbaar') + ': ' + nieuwste.v : _('Versie {x}', VERSIE), function () { zoekUpdate(true); }),
         { h: 164, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info') + '\n' + _('Albumhoezen: de zender zelf of Cover Art Archive'))); return []; } }];
@@ -799,7 +803,7 @@
   function btnDefs() {
     return [['prev', '', function () { step(-1); }], [want ? 'stop' : 'play', '', toggle], ['next', '', function () { step(1); }], ['fav', '', function () { toggleFav(cur); }, !!topZender() && isFav(topZender())],
       ['song', '', function () { if (want && nummer) nrPopup(huidig()); else toast(_('Van dit nummer is geen titel bekend')); }, !!(want && nummer && isBewaard(nummer))],
-      ['sleep', sleepEnd ? Math.max(1, Math.ceil((sleepEnd - Date.now()) / 60000)) + ' min' : '', cycleSleep, !!sleepEnd]];
+      ['sleep', sleepEnd ? Math.max(1, Math.ceil((sleepEnd - Date.now()) / 60000)) + ' min' : '', cycleSleep, !!sleepEnd], ['screen', '', schermUit]];
   }
   function paintPlayer() {
     var n = want ? nummer : null; if (scr.blok && scr.k === 'home') vulBlok(scr.blok);
@@ -824,7 +828,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.8.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.9.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -1308,6 +1312,34 @@
     b.onservicecallback = function (m) { try { m = JSON.parse(m); } catch (e) { m = {}; } klaar(m.returnValue === true ? goed : fout); };
     try { b.call('luna://' + adres, JSON.stringify(p)); } catch (e) { klaar(fout); }
   }
+  /* Screen off while the radio keeps playing, with the red button or on the player. Idea and first version: Valnjes (issue 3 on GitHub).
+     Any button brings the picture back. */
+  var donker = false, donkerT = 0, POWER = 'com.webos.service.tvpower/power/';
+  function scherm(m, goed, fout) {
+    luna(POWER + m, {}, goed, function () { /* not allowed for the app itself: ask Homebrew Channel, when the TV has it */
+      luna('org.webosbrew.hbchannel.service/exec', { command: "luna-send -n 1 'luna://" + POWER + m + "' '{}' | grep -Eq '\"returnValue\": *true'" }, goed, fout); });
+  }
+  /* black right away; on an OLED TV that already switches the pixels off. Then ask the TV to turn off the screen itself */
+  function schermUit() {
+    if (donker) return; donker = true; donkerT = Date.now(); $('zwart').className = 'aan'; scherm('turnOffScreen', volgStand, function () {});
+  }
+  function licht() { donker = false; toetsT = Date.now(); $('zwart').className = ''; }
+  /* some TVs keep the button press that wakes the screen for themselves: follow the state of the screen */
+  function volgStand() {
+    if (!window.PalmServiceBridge) return; var b = new PalmServiceBridge(), uit = false; bruggen.push(b);
+    function stop() { bruggen = bruggen.filter(function (x) { return x !== b; }); try { b.cancel(); } catch (e) {} }
+    b.onservicecallback = function (m) { try { m = JSON.parse(m); } catch (e) { return; } if (!donker || m.returnValue === false) return stop(); if (/screen off/i.test(m.state)) uit = true; else if (uit && /^active$/i.test(m.state)) { stop(); setTimeout(function () { if (donker) licht(); }, 400); } };
+    try { b.call('luna://' + POWER + 'getPowerState', JSON.stringify({ subscribe: true })); } catch (e) { stop(); }
+  }
+  /* true: this press only woke up the screen */
+  function wekScherm() {
+    if (!donker) return false; if (Date.now() - donkerT < 700) return true; licht(); scherm('turnOnScreen', function () {}, function () {}); return true;
+  }
+  /* not every TV starts its screen saver while the radio plays: turn the screen off after some minutes without a button press */
+  var UITNA = [0, 2, 5, 10, 30], uitNa = load('uitNa', 0);
+  ['mousemove', 'wheel'].forEach(function (n) { document.addEventListener(n, function () { toetsT = Date.now(); }, true); });
+  setInterval(function () { if (uitNa && want && !donker && !pop && !document.hidden && Date.now() - toetsT > uitNa * 60000) schermUit(); }, 5000);
+  ['mousedown', 'click'].forEach(function (n) { document.addEventListener(n, function (e) { if (donker && wekScherm()) { e.preventDefault(); e.stopPropagation(); } }, true); });
   function homebrewOpen() {
     popDicht(); luna('com.webos.applicationManager/launch', { id: 'org.webosbrew.hbchannel', params: { launchMode: 'addRepository', url: BRONADRES } }, function () {}, function () {
       popup({ titel: 'Homebrew Channel', sub: _('Homebrew Channel ging niet open. Vul dit adres daar zelf in bij de instellingen:'), tekst: BRONADRES, knoppen: [[_('Sluiten'), popDicht]] }); });
@@ -1367,7 +1399,7 @@
     if (scr.k === 'eigen') { if (veld()) return veld().blur(); return go('fav'); }
     if (scr.terug && scr.terug()) return;
     if (scr.k === 'land') return go('landen');
-    if (scr.k === 'taal') return go('inst', 3);
+    if (scr.k === 'taal') return go('inst', 4);
     if (scr.k === 'stijl') return go(scr.eerste ? 'home' : 'inst');
     if (scr.k === 'kies') { if (CC) return go('inst'); land2(GOK && cname(GOK) !== GOK ? GOK : 'NL'); return go('home'); }
     if (zone !== 'top') { zone = 'top'; tabI = TABS.findIndex(function (t) { return t[0] === scr.k; }); if (veld()) veld().blur(); return paint(); }
@@ -1377,7 +1409,9 @@
   var held = null, longDone = false, diagAan = load('diag', false);
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode, q = veld(), typing = !!q; moved = false;
+    if (donker && !(k === 33 || k === 34 || k === 415 || k === 19 || k === 10252 || k === 413)) { e.preventDefault(); if (!e.repeat) wekScherm(); return; } /* CH, play and stop work with the screen off */
     if (pop) { e.preventDefault(); if (!e.repeat) popToets(k); return; }
+    if (k === 403) { e.preventDefault(); if (!e.repeat) schermUit(); return; }
     if (k === 415 || k === 19 || k === 10252 || k === 413) { e.preventDefault(); if (k === 415 ? !want : k === 10252 || want) toggle(); return; }
     if (k === 33 || k === 34) { e.preventDefault(); if (!e.repeat) step(k === 33 ? 1 : -1); return; }
     if (k === 405) { if (focNr()) { bewaar(focNr()); return; } var s = focSt() || cur; if (s) toggleFav(s); return; }

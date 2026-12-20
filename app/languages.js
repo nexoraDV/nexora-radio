@@ -1,6 +1,8 @@
 /* Translations for Nexora Radio. The Dutch sentence is the key; English is in app.js. */
 var TALEN = {
  "de": {
+  "Scherm uit tijdens het luisteren": "Bildschirm beim Hören ausschalten",
+  "na {x} min": "nach {x} Min.",
   "Nu ook via Homebrew Channel": "Jetzt auch im Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Füge Nexora Radio dort als Quelle hinzu. Dann kannst du die App auch im Homebrew Channel installieren und aktualisieren.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel öffnet sich mit der Adresse. Wähle dort Add repository.",
@@ -142,6 +144,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gilt ab dem nächsten Titel auf diesem Sender"
  },
  "fr": {
+  "Scherm uit tijdens het luisteren": "Éteindre l'écran pendant l'écoute",
+  "na {x} min": "après {x} min",
   "Nu ook via Homebrew Channel": "Maintenant aussi dans Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Ajoutez-y Nexora Radio comme source. Vous pourrez aussi installer et mettre à jour l'app dans Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel s'ouvre avec l'adresse déjà remplie. Choisissez-y Add repository.",
@@ -283,6 +287,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "S'applique dès le prochain titre de cette station"
  },
  "es": {
+  "Scherm uit tijdens het luisteren": "Apagar la pantalla al escuchar",
+  "na {x} min": "tras {x} min",
   "Nu ook via Homebrew Channel": "Ahora también en Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Añade allí Nexora Radio como fuente. Así también podrás instalar y actualizar la app en Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel se abre con la dirección ya escrita. Elige allí Add repository.",
@@ -424,6 +430,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Se aplica desde la próxima canción de esta emisora"
  },
  "it": {
+  "Scherm uit tijdens het luisteren": "Spegni lo schermo durante l'ascolto",
+  "na {x} min": "dopo {x} min",
   "Nu ook via Homebrew Channel": "Ora anche in Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Aggiungi lì Nexora Radio come sorgente. Potrai installare e aggiornare l'app anche in Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel si apre con l'indirizzo già inserito. Scegli lì Add repository.",
@@ -565,6 +573,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Vale dal prossimo brano di questa stazione"
  },
  "pt": {
+  "Scherm uit tijdens het luisteren": "Desligar o ecrã ao ouvir",
+  "na {x} min": "após {x} min",
   "Nu ook via Homebrew Channel": "Agora também no Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Adicione lá o Nexora Radio como fonte. Assim também pode instalar e atualizar a app no Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "O Homebrew Channel abre com o endereço já preenchido. Escolha lá Add repository.",
@@ -706,6 +716,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Aplica-se a partir da próxima música desta estação"
  },
  "pl": {
+  "Scherm uit tijdens het luisteren": "Wyłącz ekran podczas słuchania",
+  "na {x} min": "po {x} min",
   "Nu ook via Homebrew Channel": "Teraz także w Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Dodaj tam Nexora Radio jako źródło. Aplikację zainstalujesz i zaktualizujesz wtedy także w Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel otworzy się z wpisanym adresem. Wybierz tam Add repository.",
@@ -847,6 +859,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Działa od następnego utworu na tej stacji"
  },
  "tr": {
+  "Scherm uit tijdens het luisteren": "Dinlerken ekranı kapat",
+  "na {x} min": "{x} dk sonra",
   "Nu ook via Homebrew Channel": "Artık Homebrew Channel'da da",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Nexora Radio'yu oraya kaynak olarak ekleyin. Böylece uygulamayı Homebrew Channel'dan da yükleyip güncelleyebilirsiniz.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel adres yazılı olarak açılır. Orada Add repository'yi seçin.",
@@ -988,6 +1002,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Bu istasyondaki bir sonraki şarkıdan itibaren geçerli"
  },
  "sv": {
+  "Scherm uit tijdens het luisteren": "Stäng av skärmen när du lyssnar",
+  "na {x} min": "efter {x} min",
   "Nu ook via Homebrew Channel": "Nu även i Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Lägg till Nexora Radio som källa där. Då kan du även installera och uppdatera appen i Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel öppnas med adressen ifylld. Välj Add repository där.",
@@ -1129,6 +1145,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gäller från nästa låt på stationen"
  },
  "el": {
+  "Scherm uit tijdens het luisteren": "Σβήσιμο οθόνης κατά την ακρόαση",
+  "na {x} min": "μετά από {x} λεπτά",
   "Nu ook via Homebrew Channel": "Τώρα και στο Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Προσθέστε εκεί το Nexora Radio ως πηγή. Θα μπορείτε να εγκαθιστάτε και να ενημερώνετε την εφαρμογή και από το Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Το Homebrew Channel ανοίγει με συμπληρωμένη τη διεύθυνση. Επιλέξτε εκεί Add repository.",
@@ -1270,6 +1288,8 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Ισχύει από το επόμενο τραγούδι αυτού του σταθμού"
  },
  "ru": {
+  "Scherm uit tijdens het luisteren": "Выключать экран при прослушивании",
+  "na {x} min": "через {x} мин",
   "Nu ook via Homebrew Channel": "Теперь и в Homebrew Channel",
   "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Добавьте туда Nexora Radio как источник. Тогда устанавливать и обновлять приложение можно будет и в Homebrew Channel.",
   "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel откроется с уже введённым адресом. Выберите там Add repository.",
