@@ -167,7 +167,41 @@
     }).finally(function () { clearTimeout(t); });
   }
   var plat = false;
+  /* Some providers (reported in Russia) let only the first 16 KB of a connection to a foreign server through and then go silent.
+     If an answer stays away, the same question is asked again in small pieces, each over its own connection. The TV remembers that for a week. */
+  var klein = load('klein', 0);
   function api(path, signal) {
+    if (klein > Date.now()) return deel(path, signal).catch(function (e) { if (signal && signal.aborted) throw e; klein = 0; save('klein', 0); return api(path, signal); });
+    return new Promise(function (ok, no) {
+      var af = false, bezig = false, mis = null, t = setTimeout(function () {
+        bezig = true; deel(path, signal).then(function (x) { bezig = false; if (af) return; af = true; klein = Date.now() + 7 * 86400000; save('klein', klein); ok(x); }, function (e) { bezig = false; if (mis && !af) { af = true; no(mis); } });
+      }, 4000);
+      groot(path, signal).then(function (x) { clearTimeout(t); if (!af) { af = true; ok(x); } }, function (e) { clearTimeout(t); mis = e; if (!bezig && !af) { af = true; no(e); } });
+    });
+  }
+  function stuk(path, signal, max) {
+    var k = 0, l = servers.slice(0, max || 4);
+    return (function keer() {
+      var url = 'https://' + l[k] + '/json/' + path;
+      return new Promise(function (ok, no) {
+        if (signal && signal.aborted) return no(new Error('stop'));
+        if (!window.PalmServiceBridge || dienstMis >= 3) return getJSON(url, signal).then(ok, no);
+        dienst('tekst', { url: url, ms: 4000 }, function (x) { try { ok(JSON.parse(x.tekst)); } catch (e) { no(e); } }, function (w) { no(new Error(w)); }, 9000);
+      }).catch(function (e) { if (signal && signal.aborted || ++k >= l.length) throw e; return keer(); });
+    })();
+  }
+  function deel(path, signal) {
+    var m = /([?&]limit=)(\d+)/.exec(path), o = /&offset=(\d+)/.exec(path), van = o ? +o[1] : 0, tot = m ? +m[2] : 0, rest = path.replace(/&offset=\d+/, '');
+    if (!m) return stuk(path, signal);
+    function met(maat) {
+      var uit = [], i = 0, n = Math.ceil(tot / maat), leeg = false;
+      function baan() { if (i >= n || leeg) return Promise.resolve(); var j = i++; return stuk(rest.replace(m[0], m[1] + Math.min(maat, tot - j * maat)) + '&offset=' + (van + j * maat), signal, maat > 6 ? 1 : 4).then(function (x) { uit[j] = x; if (x.length < maat) leeg = true; return baan(); }); }
+      return Promise.all([baan(), baan(), baan()]).then(function () { return [].concat.apply([], uit.filter(Boolean)); });
+    }
+    return met(deel.maat).catch(function (e) { if (deel.maat < 10 || signal && signal.aborted) throw e; deel.maat = 6; save('kleinMaat', 6); return met(6); });
+  }
+  deel.maat = load('kleinMaat', 20);
+  function groot(path, signal) {
     var n = 0, rond = false;
     function attempt() {
       var host = servers[0];
@@ -634,8 +668,8 @@
     var all = [], off = 0, busy = false, end = false, g = [], tok = sc.tok = {};
     sc.more = function () {
       if (busy || end) return; busy = true; if (!all.length) message(_('Zenders laden…'));
-      find(q + '&limit=150&offset=' + off, sc).then(function (o) {
-        if (sc !== scr || tok !== sc.tok) return; busy = false; off += 150; end = o.n < 150;
+      var P = klein > Date.now() ? 40 : 100; find(q + '&limit=' + P + '&offset=' + off, sc).then(function (o) {
+        if (sc !== scr || tok !== sc.tok) return; busy = false; off += P; end = o.n < P;
         var from = Math.floor(all.length / COLS), ids = {}; all.forEach(function (s) { ids[s.id] = 1; });
         o.l.forEach(function (s) { if (!ids[s.id]) all.push(s); });
         var ng = []; for (var i = from * COLS; i < all.length; i += COLS) ng.push(stationRow('', all.slice(i, i + COLS), all, wc));
@@ -790,7 +824,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.8.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.8.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
