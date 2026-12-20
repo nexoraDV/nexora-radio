@@ -1,3 +1,6 @@
+@font-face{font-family:Figtree;font-weight:400;src:url(fonts/commissioner-cyrillic-400-normal.woff2);unicode-range:U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:Figtree;font-weight:600;src:url(fonts/commissioner-cyrillic-600-normal.woff2);unicode-range:U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:Figtree;font-weight:800;src:url(fonts/commissioner-cyrillic-800-normal.woff2);unicode-range:U+400-45F,U+490-491,U+4B0-4B1,U+2116}
 @font-face{font-family:Figtree;font-weight:400;src:url(fonts/commissioner-greek-400-normal.woff2);unicode-range:U+370-3FF}
 @font-face{font-family:Figtree;font-weight:600;src:url(fonts/commissioner-greek-600-normal.woff2);unicode-range:U+370-3FF}
 @font-face{font-family:Figtree;font-weight:800;src:url(fonts/commissioner-greek-800-normal.woff2);unicode-range:U+370-3FF}

@@ -5,7 +5,7 @@
   function load(k, d) { try { return JSON.parse(localStorage.getItem('nr.' + k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem('nr.' + k, JSON.stringify(v)); } catch (e) {} }
   /* Texts: the Dutch sentence is the key. English is the default language. */
-  var TAALNAAM = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski', tr: 'Türkçe', sv: 'Svenska', el: 'Ελληνικά' };
+  var TAALNAAM = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski', tr: 'Türkçe', sv: 'Svenska', el: 'Ελληνικά', ru: 'Русский' };
   /* the language of the TV, unless another one was chosen in Settings */
   var tvLoc = load('tvLoc', '') || navigator.language || ''; function tvTaal() { var t = tvLoc.slice(0, 2).toLowerCase(); return TAALNAAM[t] ? t : 'en'; }
   if (!load('taalKeus', 0)) { if (load('taal', '') === tvTaal()) try { localStorage.removeItem('nr.taal'); } catch (e) {} save('taalKeus', 1); } /* older versions saved the TV language as if it was chosen */
@@ -34,6 +34,13 @@
     "De zenders zijn niet bereikbaar. Controleer het internet van je tv en open Home opnieuw.": "The stations can't be reached. Check your TV's internet connection and open Home again.",
     "Zenders laden…": "Loading stations…",
     "Zelfde als tv": "Same as TV",
+    "Nu ook via Homebrew Channel": "Now in Homebrew Channel too",
+    "Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.": "Add Nexora Radio there as a repository. You can then install and update the app in Homebrew Channel too.",
+    "Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.": "Homebrew Channel opens with the address filled in. Choose Add repository there.",
+    "Je vindt dit later terug bij Instellingen.": "You can find this again in Settings.",
+    "Toevoegen": "Add",
+    "Toevoegen aan Homebrew Channel": "Add to Homebrew Channel",
+    "Homebrew Channel ging niet open. Vul dit adres daar zelf in bij de instellingen:": "Homebrew Channel didn't open. Enter this address in its settings yourself:",
     "Echt zwart, rustig voor je scherm": "True black, easy on your screen",
     "Kerstversiering": "Christmas decorations",
     "Landen laden…": "Loading countries…",
@@ -273,6 +280,12 @@
   }
   /* stations removed at the request of a rights holder: 'station uuid': 1 */
   var GEBLOKT = {};
+  /* stations of Russian state media that may not be passed on in the EU (Annex XV of Regulation 833/2014). Other Russian stations are not affected. */
+  function verboden(s) {
+    function host(u) { return (/^https?:\/\/(?:[^\/@]*@)?([^\/:?#]+)/i.exec(u || '') || ['', ''])[1].toLowerCase(); }
+    return [s.url, s.url_resolved, s.homepage].some(function (u) { return /(^|\.)(rian\.ru|ria\.ru|rt\.com|sputniknews\.[a-z]+|sputnikglobe\.com|tvzvezda\.ru|radiozvezda\.ru|tsargrad\.tv|iz\.ru)$|^icecast-(rian|zvezda)\./.test(host(u)); }) ||
+      /(радио|radio)\s*["«]?(sputnik|спутник|звезда|zvezda|царьград|tsargrad)(?![\p{L}])|^sputnik (news|international|arabic)|russia today|^(россия|rossiya)[ -]?(1|24)$|^(нтв|рен тв|первый канал)$/iu.test((s.name || '').trim());
+  }
   function slim(s) {
     return { id: s.stationuuid, name: (s.name || '').trim() || _('Naamloze zender'), url: s.url_resolved || s.url, url2: s.url,
       favicon: s.favicon || '', hp: s.homepage || '', tags: s.tags || '', cc: s.countrycode || '', br: s.bitrate || 0, codec: s.codec || '', hls: !!s.hls };
@@ -418,7 +431,7 @@
   }
   function find(q, sc) {
     return api('stations/search?hidebroken=true&' + q, sc.ctl.signal).then(function (l) {
-      var seen = {}; return { n: l.length, l: l.filter(function (s) { var ok = !seen[s.stationuuid] && !GEBLOKT[s.stationuuid] && (s.url_resolved || s.url); seen[s.stationuuid] = 1; return ok; }).map(slim) };
+      var seen = {}; return { n: l.length, l: l.filter(function (s) { var ok = !seen[s.stationuuid] && !GEBLOKT[s.stationuuid] && !verboden(s) && (s.url_resolved || s.url); seen[s.stationuuid] = 1; return ok; }).map(slim) };
     });
   }
 
@@ -727,6 +740,7 @@
         regel(_('Titels bij alle zenders later tonen'), laterAlle + ' s', function () { laterAlle = volgendeStap(laterAlle); save('titelAlle', laterAlle); bouw(6); }),
         regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(7); }),
         regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(8); }),
+        regel(_('Toevoegen aan Homebrew Channel'), '', function () { homebrewMelding(); }),
         regel(_('Zoeken naar updates'), nieuwste ? _('Update beschikbaar') + ': ' + nieuwste.v : _('Versie {x}', VERSIE), function () { zoekUpdate(true); }),
         { h: 164, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('over', 'Nexora Radio, ' + _('Versie {x}', VERSIE) + ', ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' x ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + '\n' + _('Zenders: radio-browser.info') + '\n' + _('Albumhoezen: de zender zelf of Cover Art Archive'))); return []; } }];
       fr = r[i]; setRows(r); paint();
@@ -776,7 +790,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.7.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.8.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -985,7 +999,21 @@
     if (!want || !plan.length || state !== 'speelt') return; var n = null; plan.forEach(function (x) { if (x.s != null) x.s -= .1; });
     while (plan.length && plan[0].s != null && plan[0].s <= 0) n = plan.shift(); if (n) zetNummer(n.t, n.a, n.b);
   }, 100);
+  /* some stations send titles in an old character set: "Ïåñíÿ" must be "Песня" */
+  var OUD = null;
+  function letters(t) {
+    if (!t || !/[\u0080-\u00ff]/.test(t) || /[\u0370-\u04ff]/.test(t) || !window.TextDecoder) return t;
+    try {
+      if (!OUD) { OUD = {}; for (var i = 128; i < 256; i++) { OUD[String.fromCharCode(i)] = i; } for (i = 128; i < 160; i++) OUD[new TextDecoder('windows-1252').decode(new Uint8Array([i]))] = i; }
+      var b = [], j, c; for (j = 0; j < t.length; j++) { c = t.charCodeAt(j) < 128 ? t.charCodeAt(j) : OUD[t[j]]; if (c == null) return t; b.push(c); } b = new Uint8Array(b);
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) {} /* UTF-8 that was read as something else */
+      var cc = cur ? cur.cc : ''; if (cc === 'TR') return /[\u00fd\u00fe\u00f0\u00dd\u00de\u00d0]/.test(t) ? new TextDecoder('windows-1254').decode(b) : t;
+      if (/(^|[^A-Za-z\u00c0-\u00ff\u00a8\u00b8])[\u00c0-\u00ff\u00a8\u00b8]{3,}(?![A-Za-z\u00c0-\u00ff\u00a8\u00b8])/.test(t)) return new TextDecoder(cc === 'GR' || cc === 'CY' ? 'windows-1253' : 'windows-1251').decode(b);
+    } catch (e) {}
+    return t;
+  }
   function ontleed(t, a) {
+    t = letters(t);
     t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^(.*?)\s*-?\s*text="([^"]*)"/.exec(t); if (m) { a = m[1]; t = m[2]; }
     if (!a) { t = t.replace(/_+/g, ' ').replace(/\s+/g, ' '); if (/&\w+;|&#\d+;/.test(t)) t = ont(t); var i = /\s[-\u2013\u2014~]\s/.exec(t) || /\s[-\u2013\u2014]+|[-\u2013\u2014]+\s|\s*[\u2013\u2014]\s*/.exec(t); if (i && i.index > 0) { a = t.slice(0, i.index); t = t.slice(i.index + i[0].length); } }
     a = String(a || '').trim(); t = t.replace(/^[-\s]+|[-\s]+$/g, '');
@@ -1238,6 +1266,23 @@
     dienst('sluit', {}, installeer, installeer); /* close the old background service, so the new one starts */
   }
 
+  /* our own repository in Homebrew Channel: it opens with the address filled in */
+  var BRONADRES = 'https://raw.githubusercontent.com/nexoraDV/nexora-radio/main/homebrew.json';
+  function luna(adres, p, goed, fout) {
+    if (!window.PalmServiceBridge) return fout(); var b = new PalmServiceBridge(), af = false, t = setTimeout(function () { klaar(fout); }, 5000); bruggen.push(b);
+    function klaar(f) { if (af) return; af = true; clearTimeout(t); bruggen = bruggen.filter(function (x) { return x !== b; }); f(); }
+    b.onservicecallback = function (m) { try { m = JSON.parse(m); } catch (e) { m = {}; } klaar(m.returnValue === true ? goed : fout); };
+    try { b.call('luna://' + adres, JSON.stringify(p)); } catch (e) { klaar(fout); }
+  }
+  function homebrewOpen() {
+    popDicht(); luna('com.webos.applicationManager/launch', { id: 'org.webosbrew.hbchannel', params: { launchMode: 'addRepository', url: BRONADRES } }, function () {}, function () {
+      popup({ titel: 'Homebrew Channel', sub: _('Homebrew Channel ging niet open. Vul dit adres daar zelf in bij de instellingen:'), tekst: BRONADRES, knoppen: [[_('Sluiten'), popDicht]] }); });
+  }
+  function homebrewMelding(na) {
+    popup({ titel: _('Nu ook via Homebrew Channel'), sub: _('Voeg Nexora Radio daar toe als bron. Je kunt de app dan ook in Homebrew Channel installeren en bijwerken.'), tekst: _('Homebrew Channel opent met het adres al ingevuld. Kies daar Add repository.') + (na ? '\n' + _('Je vindt dit later terug bij Instellingen.') : ''),
+      knoppen: [[_('Toevoegen'), homebrewOpen], [na ? _('Later') : _('Sluiten'), function () { popDicht(); if (na) na(); }]] });
+  }
+
   /* No screen saver of our own and no blocking: the TV's setting decides if and when it starts. */
   function tick() {
     $('diag').style.display = state === 'fout' || diagAan ? '' : 'none';
@@ -1320,5 +1365,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) vraagTv(); });
   var vorige = load('versie', ''); if (vorige && vorige !== VERSIE) setTimeout(function () { toast(_('Bijgewerkt naar versie {x}', VERSIE)); }, 2500); save('versie', VERSIE);
   function autoUpdate() { if (!pop && CC && !scr.eerste && !veld() && scr.k !== 'eigen' && !scr.sorteer) zoekUpdate(false); }
+  /* once, and only on a TV that has Homebrew Channel */
+  if (vorige && !load('hbMeld', 0)) luna('org.webosbrew.hbchannel.service/getConfiguration', {}, function () { setTimeout(function () { if (pop || !CC || npOpen || veld() || scr.k !== 'home') return; save('hbMeld', 1); homebrewMelding(autoUpdate); }, 3000); }, function () {});
   setTimeout(autoUpdate, 6000); setInterval(autoUpdate, 6 * 3600000);
 })();
