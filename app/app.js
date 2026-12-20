@@ -584,7 +584,7 @@
       if (d.hk !== k) return; weg(); gloei(d.gloed, im); var i = im.cloneNode(); i.className = 'alb'; d.hoes.appendChild(i); setTimeout(function () { i.className = 'alb aan'; }, 30); achtergrond(k, im, hue(s.name), true);
     }, function () { if (d.hk === k) { Object.keys(hoesC).forEach(function (x) { if (hoesC[x] === u) delete hoesC[x]; }); hoesUrl = /^data:/.test(u) ? '' : eigenHoes(n); d.hk = ''; hoes(d, s, hoesUrl ? n : null); } });
   }
-  function doeKnop(i) { var s = topZender(); if (!s) return; if (cur) btnDefs()[i][2](); else if (i === 3) toggleFav(s); else if (i < 3) play(s, cache[CC]); paintPlayer(); if (stijl === 'speler') paint(true); }
+  function doeKnop(i) { if (i === 6) return schermUit(); var s = topZender(); if (!s) return; if (cur) btnDefs()[i][2](); else if (i === 3) toggleFav(s); else if (i < 3) play(s, cache[CC]); paintPlayer(); if (stijl === 'speler') paint(true); }
   function groet() { var u = new Date().getHours(); return { h: 92, n: 0, i: 0, kop: 1, build: function (d) { d.appendChild(el('groet', _(u < 12 ? 'Goedemorgen' : u < 18 ? 'Goedemiddag' : 'Goedenavond'))); return []; } }; }
   function snelRijen() { /* Player style: six shortcuts */
     var z = {}, l = favs.concat(recent, cache[CC] || []).filter(function (x) { if (z[x.id]) return false; z[x.id] = 1; return true; }).slice(0, 6), r = [];
@@ -617,7 +617,7 @@
     return r;
   }
   function hero() {
-    return { h: { bios: 572, galerij: 412, tuner: 440 }[stijl] || 616, n: 6, i: 1, vast: 1, ok: doeKnop,
+    return { h: { bios: 572, galerij: 412, tuner: 440 }[stijl] || 616, n: 7, i: 1, vast: 1, ok: doeKnop,
       build: function (d) { scr.blok = blok(el('blok')); d.appendChild(scr.blok); return scr.blok.kn; } };
   }
   function home() {
@@ -828,7 +828,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.9.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.9.1', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -1365,9 +1365,9 @@
     scr.tik = 1;
     var dx = k === 39 ? 1 : k === 37 ? -1 : 0, dy = k === 40 ? 1 : k === 38 ? -1 : 0;
     if (scr.pak && !npOpen) { scr.schuif(dx, dy); return; }
-    if (npOpen) { if (dx) { btnI = Math.max(0, Math.min(5, btnI + dx)); paintPlayer(); } else if (dy > 0) showNow(false); return; }
+    if (npOpen) { if (dx) { btnI = Math.max(0, Math.min(btnDefs().length - 1, btnI + dx)); paintPlayer(); } else if (dy > 0) showNow(false); return; }
     if (stijl === 'speler') {
-      if (zone === 'bar') { if (dx) barI = Math.max(0, Math.min(5, barI + dx)); else if (dy < 0) zone = fr ? 'body' : 'top'; paint(); return; }
+      if (zone === 'bar') { if (dx) barI = Math.max(0, Math.min(btnDefs().length - 1, barI + dx)); else if (dy < 0) zone = fr ? 'body' : 'top'; paint(); return; }
       if (zone === 'top') {
         var mx = TABS.length + zijFavs().length - 1;
         if (dy) { if (dy > 0 && tabI >= mx) { if (BAR) zone = 'bar'; } else tabI = Math.max(0, Math.min(mx, tabI + dy)); } else if (dx > 0 && fr) zone = 'body'; paint(); return;
