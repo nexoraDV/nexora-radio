@@ -1,6 +1,10 @@
 /* Translations for Nexora Radio. The Dutch sentence is the key; English is in app.js. */
 var TALEN = {
  "de": {
+  "Grote letters op de kleur van de hoes": "Große Schrift auf der Farbe des Covers",
+  "Cassettebandje met draaiende spoelen": "Kassette mit drehenden Spulen",
+  "Poster": "Poster",
+  "Cassette": "Kassette",
   "Scherm uit tijdens het luisteren": "Bildschirm beim Hören ausschalten",
   "na {x} min": "nach {x} Min.",
   "Nu ook via Homebrew Channel": "Jetzt auch im Homebrew Channel",
@@ -144,6 +148,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gilt ab dem nächsten Titel auf diesem Sender"
  },
  "fr": {
+  "Grote letters op de kleur van de hoes": "Grandes lettres sur la couleur de la pochette",
+  "Cassettebandje met draaiende spoelen": "Cassette aux bobines qui tournent",
+  "Poster": "Affiche",
+  "Cassette": "Cassette",
   "Scherm uit tijdens het luisteren": "Éteindre l'écran pendant l'écoute",
   "na {x} min": "après {x} min",
   "Nu ook via Homebrew Channel": "Maintenant aussi dans Homebrew Channel",
@@ -287,6 +295,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "S'applique dès le prochain titre de cette station"
  },
  "es": {
+  "Grote letters op de kleur van de hoes": "Letras grandes sobre el color de la carátula",
+  "Cassettebandje met draaiende spoelen": "Cinta de casete con bobinas giratorias",
+  "Poster": "Póster",
+  "Cassette": "Casete",
   "Scherm uit tijdens het luisteren": "Apagar la pantalla al escuchar",
   "na {x} min": "tras {x} min",
   "Nu ook via Homebrew Channel": "Ahora también en Homebrew Channel",
@@ -430,6 +442,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Se aplica desde la próxima canción de esta emisora"
  },
  "it": {
+  "Grote letters op de kleur van de hoes": "Scritte grandi sul colore della copertina",
+  "Cassettebandje met draaiende spoelen": "Musicassetta con bobine che girano",
+  "Poster": "Poster",
+  "Cassette": "Cassetta",
   "Scherm uit tijdens het luisteren": "Spegni lo schermo durante l'ascolto",
   "na {x} min": "dopo {x} min",
   "Nu ook via Homebrew Channel": "Ora anche in Homebrew Channel",
@@ -573,6 +589,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Vale dal prossimo brano di questa stazione"
  },
  "pt": {
+  "Grote letters op de kleur van de hoes": "Letras grandes na cor da capa",
+  "Cassettebandje met draaiende spoelen": "Cassete com bobinas a girar",
+  "Poster": "Póster",
+  "Cassette": "Cassete",
   "Scherm uit tijdens het luisteren": "Desligar o ecrã ao ouvir",
   "na {x} min": "após {x} min",
   "Nu ook via Homebrew Channel": "Agora também no Homebrew Channel",
@@ -716,6 +736,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Aplica-se a partir da próxima música desta estação"
  },
  "pl": {
+  "Grote letters op de kleur van de hoes": "Duże napisy na kolorze okładki",
+  "Cassettebandje met draaiende spoelen": "Kaseta z obracającymi się szpulami",
+  "Poster": "Plakat",
+  "Cassette": "Kaseta",
   "Scherm uit tijdens het luisteren": "Wyłącz ekran podczas słuchania",
   "na {x} min": "po {x} min",
   "Nu ook via Homebrew Channel": "Teraz także w Homebrew Channel",
@@ -859,6 +883,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Działa od następnego utworu na tej stacji"
  },
  "tr": {
+  "Grote letters op de kleur van de hoes": "Kapağın renginde büyük yazılar",
+  "Cassettebandje met draaiende spoelen": "Makaraları dönen kaset",
+  "Poster": "Poster",
+  "Cassette": "Kaset",
   "Scherm uit tijdens het luisteren": "Dinlerken ekranı kapat",
   "na {x} min": "{x} dk sonra",
   "Nu ook via Homebrew Channel": "Artık Homebrew Channel'da da",
@@ -1002,6 +1030,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Bu istasyondaki bir sonraki şarkıdan itibaren geçerli"
  },
  "sv": {
+  "Grote letters op de kleur van de hoes": "Stora bokstäver på omslagets färg",
+  "Cassettebandje met draaiende spoelen": "Kassettband med snurrande spolar",
+  "Poster": "Affisch",
+  "Cassette": "Kassett",
   "Scherm uit tijdens het luisteren": "Stäng av skärmen när du lyssnar",
   "na {x} min": "efter {x} min",
   "Nu ook via Homebrew Channel": "Nu även i Homebrew Channel",
@@ -1145,6 +1177,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Gäller från nästa låt på stationen"
  },
  "el": {
+  "Grote letters op de kleur van de hoes": "Μεγάλα γράμματα στο χρώμα του εξωφύλλου",
+  "Cassettebandje met draaiende spoelen": "Κασέτα με καρούλια που γυρίζουν",
+  "Poster": "Αφίσα",
+  "Cassette": "Κασέτα",
   "Scherm uit tijdens het luisteren": "Σβήσιμο οθόνης κατά την ακρόαση",
   "na {x} min": "μετά από {x} λεπτά",
   "Nu ook via Homebrew Channel": "Τώρα και στο Homebrew Channel",
@@ -1288,6 +1324,10 @@ var TALEN = {
   "Geldt vanaf het volgende nummer op deze zender": "Ισχύει από το επόμενο τραγούδι αυτού του σταθμού"
  },
  "ru": {
+  "Grote letters op de kleur van de hoes": "Крупные буквы на цвете обложки",
+  "Cassettebandje met draaiende spoelen": "Кассета с вращающимися катушками",
+  "Poster": "Постер",
+  "Cassette": "Кассета",
   "Scherm uit tijdens het luisteren": "Выключать экран при прослушивании",
   "na {x} min": "через {x} мин",
   "Nu ook via Homebrew Channel": "Теперь и в Homebrew Channel",

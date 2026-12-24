@@ -4,7 +4,7 @@
 
 <p align="center">Internet radio for LG webOS TVs. Browse stations from every country, see what's playing, and control everything with the remote.</p>
 
-<p align="center"><a href="https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.9.2_all.ipk"><b>Download version 3.9.2 (.ipk)</b></a></p>
+<p align="center"><a href="https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.10.0_all.ipk"><b>Download version 3.10.0 (.ipk)</b></a></p>
 
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
@@ -29,7 +29,7 @@
 
 ## Install
 
-**[Download Nexora Radio 3.9.2 (.ipk)](../../raw/main/release/com.nexora.radio_3.9.2_all.ipk)** (public beta)
+**[Download Nexora Radio 3.10.0 (.ipk)](../../raw/main/release/com.nexora.radio_3.10.0_all.ipk)** (public beta)
 
 All versions are on the [releases page](../../releases).
 
@@ -92,7 +92,7 @@ Do not install the Developer Mode app on a rooted TV. The easiest way is [webOS 
 You can also copy the `.ipk` to the TV's `/tmp` yourself and run this on the TV:
 
 ```sh
-luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.9.2_all.ipk","subscribe":true}'
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.10.0_all.ipk","subscribe":true}'
 ```
 
 ### iPhone or Android over SSH
@@ -109,7 +109,7 @@ You need a rooted TV with Homebrew Channel, and your phone on the same network.
 4. Download the app to your phone and copy it to the TV:
 
 ```sh
-curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.9.2_all.ipk
+curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.10.0_all.ipk
 scp radio.ipk root@TV_IP:/tmp/radio.ipk
 ```
 
@@ -156,7 +156,7 @@ If `scp` fails with an `sftp-server` or `subsystem` error, use `scp -O` instead.
 - Search, genres, favorites and recently played
 - Sharp text and covers on TVs that render apps at 4K
 - Sleep timer (15 to 90 minutes)
-- Eight styles to choose from: Glass, Cinema, Player, Vinyl, Light, Gallery, Tuner and OLED (true black, dims when you leave it alone)
+- Six styles to choose from: Glass, Cinema, Vinyl (a real-looking turntable), OLED (true black, dims when you leave it alone), Poster and Cassette
 - Christmas decorations you can switch on and off in any style: lights, snow and a hat on the cover
 - QR code for every song: scan it to find the song in Spotify, Apple Music or YouTube Music
 - Put your favorites in your own order
@@ -170,17 +170,15 @@ If `scp` fails with an `sftp-server` or `subsystem` error, use `scp -O` instead.
 
 ## Styles and screenshots
 
-| Glass | Cinema | Player |
-|---|---|---|
-| ![Glass](screenshots/home.png) | ![Cinema](screenshots/cinema.png) | ![Player](screenshots/player-style.png) |
-
-| Vinyl | Light |
+| Glass | Cinema |
 |---|---|
-| ![Vinyl](screenshots/vinyl.png) | ![Light](screenshots/light.png) |
-| **Gallery** | **Tuner** |
-| ![Gallery](screenshots/gallery.png) | ![Tuner](screenshots/tuner.png) |
-| **OLED** | **Christmas decorations** |
-| ![OLED](screenshots/oled.png) | ![Christmas](screenshots/christmas.png) |
+| ![Glass](screenshots/home.png) | ![Cinema](screenshots/cinema.png) |
+| **Vinyl** | **OLED** |
+| ![Vinyl](screenshots/vinyl.png) | ![OLED](screenshots/oled.png) |
+| **Poster** | **Cassette** |
+| ![Poster](screenshots/poster.png) | ![Cassette](screenshots/cassette.png) |
+| **Christmas decorations** | |
+| ![Christmas](screenshots/christmas.png) | |
 
 | Songs | Countries |
 |---|---|
