@@ -368,7 +368,7 @@
   var stijl, COLS, STEP, X0, Y0, MID, ONDER, RT, RG, RL; /* columns, step, left, top, middle, bottom edge, row heights */
   function zetStijl(n) {
     if (!STIJLEN.some(function (x) { return x[0] === n; })) n = 'glas'; stijl = n;
-    var m = { glas: [7, 236, 148, 150, 520, 1080, 386, 318, 254], bios: [5, 331, 148, 150, 512, 1080, 384, 276, 276], speler: [6, 236, 488, 64, 430, 896, 386, 318, 254], licht: [6, 275, 148, 150, 540, 1080, 430, 358, 286] }[n] || [7, 236, 148, 150, 520, 1080, 386, 318, 254];
+    var m = { glas: [7, 236, 148, 150, 520, 1080, 386, 318, 254], bios: [5, 331, 148, 150, 560, 1080, 342, 276, 276], speler: [6, 236, 488, 64, 430, 896, 386, 318, 254], licht: [6, 275, 148, 150, 540, 1080, 430, 358, 286] }[n] || [7, 236, 148, 150, 520, 1080, 386, 318, 254];
     COLS = m[0]; STEP = m[1]; X0 = m[2]; Y0 = m[3]; MID = m[4]; ONDER = m[5]; RT = m[6]; RG = m[7]; RL = m[8]; document.documentElement.className = 'st-' + n; feest();
   }
   /* Vinyl: on Home the record fills the left half, so there is room for four columns */
@@ -429,7 +429,7 @@
     $('body').appendChild(d);
   }
   function paint(still) {
-    if (!still) { offY = zone === 'top' && stijl !== 'speler' || !fr ? 0 : Math.max(0, Math.min(fr.y + fr.h / 2 - MID, Math.max(0, rows.H + 40 - ONDER))); if (fr && rows.indexOf(fr) <= (scr.k !== 'home' ? 0 : stijl === 'speler' ? 2 : 1)) offY = 0; }
+    if (!still) { offY = zone === 'top' && stijl !== 'speler' || !fr ? 0 : Math.max(0, Math.min(fr.y + fr.h / 2 - MID, Math.max(0, rows.H + 40 - ONDER))); if (fr && rows.indexOf(fr) <= (scr.k !== 'home' ? 0 : stijl === 'speler' ? 2 : stijl === 'galerij' || stijl === 'tuner' ? 1 : 0)) offY = 0; }
     $('body').style.transform = 'translateY(' + -offY + 'px)';
     rows.forEach(function (r) {
       var vis = (r.n || r.kop) && r.y + r.h > offY - 500 && r.y < offY + 1500;
@@ -559,8 +559,8 @@
   function blok(d) {
     d.hoes = el('hoes'); d.gloed = document.createElement('canvas'); d.gloed.className = 'gloed'; d.gloed.width = d.gloed.height = 96; d.hoes.appendChild(d.gloed); d.hart = el('art'); d.hoes.appendChild(d.hart); d.appendChild(d.hoes); var inf = el('inf'), z = el('zl');
     d.logo = el('art'); d.naam = el('zn'); d.stat = el('zs'); d.eq = el('eq'); for (var q = 0; q < 4; q++) d.eq.appendChild(document.createElement('i')); d.st = document.createElement('span'); d.stat.appendChild(d.eq); d.stat.appendChild(d.st); z.appendChild(d.logo); z.appendChild(d.naam); z.appendChild(d.stat); inf.appendChild(z);
-    d.tt = el('tt'); d.ar = el('ar'); d.ex = el('ex'); inf.appendChild(d.tt); inf.appendChild(d.ar); inf.appendChild(d.ex); var gr, k = el('kns'); inf.appendChild(k); d.appendChild(inf);
-    d.kn = ['prev', 'play', 'next', 'fav', 'song', 'sleep', 'screen'].map(function (n, i) { var b = el('kn' + (i === 1 ? ' groot' : '')); if (i === 3) k.appendChild(gr = el('groep')); (i > 2 ? gr : k).appendChild(b); return b; }); vulBlok(d); return d;
+    d.tt = el('tt'); d.ar = el('ar'); d.ex = el('ex'); inf.appendChild(d.tt); inf.appendChild(d.ar); inf.appendChild(d.ex); var k = el('kns'); inf.appendChild(k); d.appendChild(inf);
+    d.kn = ['prev', 'play', 'next', 'fav', 'song', 'sleep', 'screen'].map(function (n, i) { var b = el('kn' + (i === 1 ? ' groot' : i === 3 ? ' los' : '')); k.appendChild(b); return b; }); vulBlok(d); return d;
   }
   function vulBlok(d) {
     var s = topZender(); if (!s) return; var nu = cur && s.id === cur.id, n = nu && want ? nummer : null;
@@ -617,7 +617,7 @@
     return r;
   }
   function hero() {
-    return { h: { bios: 552, galerij: 412, tuner: 440, licht: 508 }[stijl] || 536, n: 7, i: 1, vast: 1, ok: doeKnop,
+    return { h: { bios: 572, galerij: 412, tuner: 440 }[stijl] || 616, n: 7, i: 1, vast: 1, ok: doeKnop,
       build: function (d) { scr.blok = blok(el('blok')); d.appendChild(scr.blok); return scr.blok.kn; } };
   }
   function home() {
@@ -766,17 +766,17 @@
     var n = l.indexOf(nu); fr = r[Math.floor(n / N)]; fr.i = n % N; setRows(r); paint();
   }
   function instellingen(start) {
-    function regel(naam, waarde, doe) { var aan = waarde === true || waarde === false; return { h: 100, n: 1, i: 0, build: function (d) { var x = el('regel'); x.appendChild(el('rn', naam)); x.appendChild(el('rw', aan ? _(waarde ? 'Aan' : 'Uit') : waarde)); x.appendChild(el(aan ? 'schuif' + (waarde ? ' aan' : '') : 'pijl')); d.appendChild(x); return [x]; }, ok: doe }; }
+    function regel(naam, waarde, doe) { return { h: 112, n: 1, i: 0, build: function (d) { var x = el('regel'); x.appendChild(el('rn', naam)); x.appendChild(el('rw', waarde)); d.appendChild(x); return [x]; }, ok: doe }; }
     function bouw(i) {
       var r = [regel(_('Stijl'), _(STIJLEN.filter(function (x) { return x[0] === stijl; })[0][1]), function () { go('stijl'); }),
-        regel(_('Kerstversiering'), kerst, function () { kerst = !kerst; save('kerst', kerst); feest(); bouw(1); }),
+        regel(_('Kerstversiering'), _(kerst ? 'Aan' : 'Uit'), function () { kerst = !kerst; save('kerst', kerst); feest(); bouw(1); }),
         regel(_('Scherm uit tijdens het luisteren'), uitNa ? _('na {x} min', uitNa) : _('Uit'), function () { uitNa = UITNA[(UITNA.indexOf(uitNa) + 1) % UITNA.length]; save('uitNa', uitNa); bouw(2); }),
         regel(_('Land voor Home'), cname(CC), function () { go('kies'); }),
         regel(_('Taal'), TAALNAAM[taal], function () { go('taal'); }),
         regel(_('QR-code bij nummers opent'), DIENSTEN[qrI][0], function () { qrI = (qrI + 1) % DIENSTEN.length; save('qr', qrI); bouw(5); }),
-        regel(_('Albumhoezen tonen'), hoesAan, function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(6); }),
+        regel(_('Albumhoezen tonen'), _(hoesAan ? 'Aan' : 'Uit'), function () { hoesAan = !hoesAan; save('hoezen', hoesAan); if (!hoesAan) hoesUrl = ''; else if (nummer) zoekHoes(nummer); memo = {}; paintPlayer(); bouw(6); }),
         regel(_('Titels bij alle zenders later tonen'), laterAlle + ' s', function () { laterAlle = volgendeStap(laterAlle); save('titelAlle', laterAlle); bouw(7); }),
-        regel(_('Technische gegevens op het speelscherm'), !!diagAan, function () { diagAan = !diagAan; save('diag', diagAan); bouw(8); }),
+        regel(_('Technische gegevens op het speelscherm'), _(diagAan ? 'Aan' : 'Uit'), function () { diagAan = !diagAan; save('diag', diagAan); bouw(8); }),
         regel(_('Lijst met gedraaide nummers wissen'), _('{x} nummers', gedraaid.length), function () { gedraaid = []; save('gedraaid', gedraaid); toast(_('De lijst is gewist. Bewaarde nummers blijven staan.')); bouw(9); }),
         regel(_('Toevoegen aan Homebrew Channel'), '', function () { homebrewMelding(); }),
         regel(_('Zoeken naar updates'), nieuwste ? _('Update beschikbaar') + ': ' + nieuwste.v : _('Versie {x}', VERSIE), function () { zoekUpdate(true); }),
@@ -828,7 +828,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.10.0', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.9.2', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
