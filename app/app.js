@@ -399,7 +399,7 @@
   }
   var toetsT = Date.now(); document.addEventListener('keydown', function () { toetsT = Date.now(); if (stijl === 'oled') { document.body.classList.remove('stilstand'); document.body.style.transform = ''; } }, true);
   function draai() { return stijl === 'vinyl' || stijl === 'cassette'; }
-  function indeling(k) { document.documentElement.classList.toggle('thuis', k === 'home'); if (draai()) { var h = k === 'home'; COLS = h ? 4 : 7; STEP = h ? 224 : 236; X0 = h ? 1010 : 148; } }
+  function indeling(k) { document.documentElement.classList.toggle('thuis', k === 'home'); if (draai()) { var h = k === 'home'; COLS = h ? 4 : 7; STEP = h ? 224 : 236; X0 = h ? 1010 : 148; } else if (stijl === 'bios') { var t = k === 'home'; COLS = t ? 6 : 5; STEP = t ? 264 : 331; RT = t ? 340 : 384; } } /* Cinema: smaller tiles on Home, so the artwork stays in view */
   if (load('stijl', '') === 'kerst') { kerst = true; save('kerst', true); save('stijl', 'glas'); } /* it was a style of its own in 3.7.0 */
   zetStijl(load('stijl', 'glas'));
   var TABS = [['home', 'Home'], ['fav', 'Favorieten'], ['nrs', 'Nummers'], ['zoek', 'Zoeken'], ['landen', 'Landen'], ['inst', 'Instellingen']];
@@ -589,7 +589,7 @@
   }
   function doeKnop(i) { if (i === 6) return schermUit(); var s = topZender(); if (!s) return; if (cur) btnDefs()[i][2](); else if (i === 3) toggleFav(s); else if (i < 3) play(s, cache[CC]); paintPlayer(); }
   function hero() {
-    return { h: stijl === 'bios' ? 552 : 536, n: 7, i: 1, vast: 1, ok: doeKnop,
+    return { h: stijl === 'bios' ? 634 : 536, n: 7, i: 1, vast: 1, ok: doeKnop,
       build: function (d) { scr.blok = blok(el('blok')); d.appendChild(scr.blok); return scr.blok.kn; } };
   }
   function home() {
@@ -797,7 +797,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.10.2', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.10.3', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }

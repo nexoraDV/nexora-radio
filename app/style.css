@@ -309,3 +309,8 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .st-bios .ar{font-size:42px;line-height:52px;margin-top:6px}
 .st-bios .kns{margin-top:24px}
 #waas{background:linear-gradient(90deg,#05070c 33%,rgba(5,7,12,.93) 41%,rgba(5,7,12,.72) 52%,rgba(5,7,12,.36) 66%,rgba(5,7,12,.1) 82%,rgba(5,7,12,0)),linear-gradient(0deg,#05070c 2%,rgba(5,7,12,.86) 18%,rgba(5,7,12,.42) 36%,rgba(5,7,12,0) 56%),linear-gradient(180deg,rgba(5,7,12,.7),rgba(5,7,12,0) 20%)}
+/* Cinema Home: favorites lower and smaller, so the artwork stays in view */
+.st-bios.thuis .tile,.st-bios.thuis .tile .art{width:240px}.st-bios.thuis .tile .art{height:135px}.st-bios.thuis .tile:before{width:258px;height:153px}
+.st-bios.thuis .tile .tn{margin-top:10px;font-size:23px;line-height:28px}.st-bios.thuis .tile .ts{font-size:19px;line-height:24px}
+.st-bios.thuis .tile.foc .tn,.st-bios.thuis .tile.foc .ts{transform:translateY(3px)}
+#waas{background:linear-gradient(90deg,#05070c 33%,rgba(5,7,12,.93) 41%,rgba(5,7,12,.72) 52%,rgba(5,7,12,.36) 66%,rgba(5,7,12,.1) 82%,rgba(5,7,12,0)),linear-gradient(0deg,#05070c 1%,rgba(5,7,12,.8) 11%,rgba(5,7,12,.38) 23%,rgba(5,7,12,0) 38%),linear-gradient(180deg,rgba(5,7,12,.86),rgba(5,7,12,.62) 9%,rgba(5,7,12,0) 21%)}
