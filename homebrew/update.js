@@ -11,7 +11,7 @@ const list = {
   paging: { page: 1, count: 1, maxPage: 1, itemsTotal: 1 },
   packages: [{
     ...app, pool: 'main', category: 'multimedia',
-    shortDescription: 'Internet radio from around the world, with song titles, covers and eight styles (public beta)',
+    shortDescription: 'Internet radio from around the world, with song titles, covers and six styles (public beta)',
     fullDescriptionUrl: raw + 'homebrew/description.html',
     manifest: {
       ...app, version, type: 'web', appDescription: 'Internet radio', rootRequired: false,

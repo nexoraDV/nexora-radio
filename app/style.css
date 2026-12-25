@@ -294,3 +294,18 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 #plaat .hoes .art{font-size:96px}
 .st-cassette .deck,.st-cassette .glans,.st-cassette .toonarm{display:none}
 .st-cassette #plaat .hoes{left:110px;top:290px;width:790px;height:440px}
+
+/* Cinema, refined */
+.st-bios #beeld{height:1080px}
+.st-bios #tabs{left:126px}
+.st-bios .licht{top:56px;height:4px;transform-origin:0 0}
+.st-bios .clk{top:46px;font-size:30px}
+.st-bios #mini{right:210px}
+.st-bios .zl .art{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.st-bios .zs{border-radius:21px;padding:0 18px}
+.st-bios .tt{font-size:100px;line-height:108px;max-height:108px;letter-spacing:-.025em;margin-left:-4px}
+.st-bios .lang .tt{font-size:70px;line-height:80px}
+.st-bios #now .lang .tt{max-height:108px}
+.st-bios .ar{font-size:42px;line-height:52px;margin-top:6px}
+.st-bios .kns{margin-top:24px}
+#waas{background:linear-gradient(90deg,#05070c 33%,rgba(5,7,12,.93) 41%,rgba(5,7,12,.72) 52%,rgba(5,7,12,.36) 66%,rgba(5,7,12,.1) 82%,rgba(5,7,12,0)),linear-gradient(0deg,#05070c 2%,rgba(5,7,12,.86) 18%,rgba(5,7,12,.42) 36%,rgba(5,7,12,0) 56%),linear-gradient(180deg,rgba(5,7,12,.7),rgba(5,7,12,0) 20%)}
