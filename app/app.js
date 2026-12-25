@@ -798,7 +798,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.10.4', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.10.5', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }

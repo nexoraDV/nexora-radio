@@ -1,7 +1,7 @@
 {
   "name": "nexora-radio-build",
   "private": true,
-  "version":"3.10.4",
+  "version":"3.10.5",
   "license": "MIT",
   "scripts": {
     "build": "node build.js && ares-package --no-minify ../dist ../service -o ../release"

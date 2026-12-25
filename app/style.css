@@ -291,7 +291,7 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .glans{left:47px;top:167px;width:846px;height:846px;z-index:2}
 .toonarm{z-index:3;transform-origin:895px 230px;transform:rotate(-18deg);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}#plaat.draait .toonarm{transform:none}
 .st-vinyl #plaat .hoes{left:47px;top:167px;width:846px;height:846px;box-shadow:none;z-index:1;animation-duration:9s}
-#plaat .hoes:after{display:none}#pgloed{position:absolute;left:-90px;top:30px;width:1120px;height:1120px;opacity:.75;z-index:0}
+#plaat .hoes:after{display:none}#pgloed{position:absolute;left:-40px;top:80px;width:1020px;height:1020px;opacity:.7;z-index:0}
 #plaat .hoes .art{font-size:170px}.st-vinyl:not(.st-cassette) #plaat .hoes .art{align-items:flex-start;padding-top:110px;box-sizing:border-box}.st-vinyl:not(.st-cassette) #plaat .hoes .art img:not(.alb){left:30%;top:11%;width:40%;height:30%}
 .st-cassette .deck,.st-cassette .glans,.st-cassette .toonarm,.st-cassette #pgloed{display:none}.st-cassette #plaat .hoes:after{display:block}
 .st-cassette #plaat .hoes{left:110px;top:290px;width:790px;height:440px}
