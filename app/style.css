@@ -288,11 +288,12 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .st-poster .row .lang .tt{font-size:66px;line-height:68px;max-height:204px;margin-top:14px}.st-poster .row .lang .ar{font-size:34px;line-height:42px;margin-top:8px}.st-poster .row .lang .kns{margin-top:18px}
 .deck,.glans,.toonarm{position:absolute;display:block;pointer-events:none}
 .deck,.toonarm{left:0;top:0;width:990px;height:1080px}.deck{z-index:0}
-.glans{left:88px;top:238px;width:704px;height:704px;z-index:2}
-.toonarm{z-index:3;transform-origin:852px 292px;transform:rotate(-21deg);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}#plaat.draait .toonarm{transform:none}
-.st-vinyl #plaat .hoes{left:282px;top:432px;width:316px;height:316px;box-shadow:none;z-index:1;animation-duration:9s}
-#plaat .hoes .art{font-size:96px}
-.st-cassette .deck,.st-cassette .glans,.st-cassette .toonarm{display:none}
+.glans{left:47px;top:167px;width:846px;height:846px;z-index:2}
+.toonarm{z-index:3;transform-origin:895px 230px;transform:rotate(-18deg);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}#plaat.draait .toonarm{transform:none}
+.st-vinyl #plaat .hoes{left:47px;top:167px;width:846px;height:846px;box-shadow:none;z-index:1;animation-duration:9s}
+#plaat .hoes:after{display:none}#pgloed{position:absolute;left:-90px;top:30px;width:1120px;height:1120px;opacity:.75;z-index:0}
+#plaat .hoes .art{font-size:170px}.st-vinyl:not(.st-cassette) #plaat .hoes .art{align-items:flex-start;padding-top:110px;box-sizing:border-box}.st-vinyl:not(.st-cassette) #plaat .hoes .art img:not(.alb){left:30%;top:11%;width:40%;height:30%}
+.st-cassette .deck,.st-cassette .glans,.st-cassette .toonarm,.st-cassette #pgloed{display:none}.st-cassette #plaat .hoes:after{display:block}
 .st-cassette #plaat .hoes{left:110px;top:290px;width:790px;height:440px}
 
 /* Cinema, refined */

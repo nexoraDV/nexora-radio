@@ -580,11 +580,12 @@
     x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'source-over';
   }
   function hoes(d, s, n) {
+    function gl(im) { gloei(d.gloed, im); if (d.id === 'plaat') gloei($('pgloed'), im); }
     var u = n && hoesUrl, k = u || 'logo:' + s.id + (d.lid === s.id ? '+' : ''); if (d.hk === k) return; d.hk = k;
     function weg() { [].slice.call(d.hoes.querySelectorAll('img.alb')).forEach(function (i) { i.className = 'alb'; setTimeout(function () { i.remove(); }, 700); }); }
-    if (!u) { weg(); gloei(d.gloed, d.lid === s.id ? d.lim : null); achtergrond(k, d.lid === s.id ? d.lim : null, hue(s.name), false); return; }
+    if (!u) { weg(); gl(d.lid === s.id ? d.lim : null); achtergrond(k, d.lid === s.id ? d.lim : null, hue(s.name), false); return; }
     hoesImg(u, 600).then(function (im) {
-      if (d.hk !== k) return; weg(); gloei(d.gloed, im); var i = im.cloneNode(); i.className = 'alb'; d.hoes.appendChild(i); setTimeout(function () { i.className = 'alb aan'; }, 30); achtergrond(k, im, hue(s.name), true);
+      if (d.hk !== k) return; weg(); gl(im); var i = im.cloneNode(); i.className = 'alb'; d.hoes.appendChild(i); setTimeout(function () { i.className = 'alb aan'; }, 30); achtergrond(k, im, hue(s.name), true);
     }, function () { if (d.hk === k) { Object.keys(hoesC).forEach(function (x) { if (hoesC[x] === u) delete hoesC[x]; }); hoesUrl = /^data:/.test(u) ? '' : eigenHoes(n); d.hk = ''; hoes(d, s, hoesUrl ? n : null); } });
   }
   function doeKnop(i) { if (i === 6) return schermUit(); var s = topZender(); if (!s) return; if (cur) btnDefs()[i][2](); else if (i === 3) toggleFav(s); else if (i < 3) play(s, cache[CC]); paintPlayer(); }
@@ -797,7 +798,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.10.3', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.10.4', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -911,7 +912,7 @@
   /* No cover anywhere: draw one in the app's own style, with the artist and the title. The same artist always gets the same colors. */
   var eigenC = {}, eigenL = [];
   function eigenHoes(n) {
-    if (!n || !n.a || !n.t) return ''; var k = nk(n); if (eigenC[k] != null) return eigenC[k];
+    if (!n || !n.a || !n.t) return ''; var k = nk(n), schijf = stijl === 'vinyl', ck = k + (schijf ? '|v' : ''); if (eigenC[ck] != null) return eigenC[ck]; /* on a picture disc the text stays clear of the hub */
     var c = document.createElement('canvas'), x = c.getContext('2d'), W = 800, h = hue(n.a.toLowerCase()), z = hue(k + 'x'), i, g; c.width = c.height = W; if (!x) return '';
     function kl(a, s, l, o) { return 'hsla(' + (a + 360) % 360 + ',' + s + '%,' + l + '%,' + o + ')'; }
     function rn() { z = (z * 137 + 71) % 1009; return z / 1009; }
@@ -925,10 +926,10 @@
         if (l.length <= max && l.every(function (y) { return x.measureText(y).width <= M; }) || px <= 34) return { l: l.slice(0, max).map(function (y) { while (y.length > 1 && x.measureText(y).width > M) y = y.slice(0, -1); return y; }), px: px, f: x.font };
       }
     }
-    var a = regels(n.a, 800, 92, 2), t = regels(n.t.replace(/\s*[\(\[].*?[\)\]]/g, '') || n.t, 600, 48, 3), y = W / 2 - 46; x.textBaseline = 'alphabetic'; x.textAlign = 'center';
+    var a = regels(n.a, 800, 92, 2), t = regels(n.t.replace(/\s*[\(\[].*?[\)\]]/g, '') || n.t, 600, 48, 3), y = W / 2 - (schijf ? 96 : 46); x.textBaseline = 'alphabetic'; x.textAlign = 'center';
     x.fillStyle = '#fff'; x.font = a.f; a.l.slice().reverse().forEach(function (q) { x.fillText(q, W / 2, y); y -= a.px * 1.04; });
-    y = W / 2 + 46 + t.px * .8; x.fillStyle = 'rgba(255,255,255,.86)'; x.font = t.f; t.l.forEach(function (q) { x.fillText(q, W / 2, y); y += t.px * 1.2; });
-    var u = ''; try { u = c.toDataURL('image/jpeg', .88); } catch (e) {} eigenC[k] = u; eigenL.push(k); if (eigenL.length > 60) delete eigenC[eigenL.shift()]; return u;
+    y = W / 2 + (schijf ? 90 : 46) + t.px * .8; x.fillStyle = 'rgba(255,255,255,.86)'; x.font = t.f; t.l.forEach(function (q) { x.fillText(q, W / 2, y); y += t.px * 1.2; });
+    var u = ''; try { u = c.toDataURL('image/jpeg', .88); } catch (e) {} eigenC[ck] = u; eigenL.push(ck); if (eigenL.length > 60) delete eigenC[eigenL.shift()]; return u;
   }
   function zoekHoes(n, beeld) {
     var k = nk(n), id = cur && cur.id, hier = !!nummer && nk(nummer) === k;
