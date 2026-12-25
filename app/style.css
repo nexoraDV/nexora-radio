@@ -290,7 +290,7 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .deck,.toonarm{left:0;top:0;width:990px;height:1080px}.deck{z-index:0}
 .glans{left:88px;top:238px;width:704px;height:704px;z-index:2}
 .toonarm{z-index:3;transform-origin:852px 292px;transform:rotate(-21deg);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}#plaat.draait .toonarm{transform:none}
-.st-vinyl #plaat .hoes{left:282px;top:432px;width:316px;height:316px;box-shadow:none;z-index:1;animation-duration:1.8s}
+.st-vinyl #plaat .hoes{left:282px;top:432px;width:316px;height:316px;box-shadow:none;z-index:1;animation-duration:9s}
 #plaat .hoes .art{font-size:96px}
 .st-cassette .deck,.st-cassette .glans,.st-cassette .toonarm{display:none}
 .st-cassette #plaat .hoes{left:110px;top:290px;width:790px;height:440px}
