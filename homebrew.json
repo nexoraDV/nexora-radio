@@ -18,16 +18,16 @@
         "id": "com.nexora.radio",
         "title": "Nexora Radio",
         "iconUri": "https://raw.githubusercontent.com/nexoraDV/nexora-radio/main/app/largeIcon.png",
-        "version": "3.10.5",
+        "version": "3.10.7",
         "type": "web",
         "appDescription": "Internet radio",
         "rootRequired": false,
         "sourceUrl": "https://github.com/nexoraDV/nexora-radio",
-        "ipkUrl": "https://github.com/nexoraDV/nexora-radio/releases/download/v3.10.5/com.nexora.radio_3.10.5_all.ipk",
+        "ipkUrl": "https://github.com/nexoraDV/nexora-radio/releases/download/v3.10.7/com.nexora.radio_3.10.7_all.ipk",
         "ipkHash": {
-          "sha256": "7e5189a5b37fd78621a5f840919e2344be2a123f991b13f7b090f1e5b9ef3032"
+          "sha256": "24e245910db6579347081269db8464dcee1892fcfb53e1fc529181ad4ab3ed91"
         },
-        "ipkSize": 2058456
+        "ipkSize": 2057528
       }
     }
   ]
