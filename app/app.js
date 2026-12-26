@@ -391,6 +391,7 @@
       var uit = Date.now() - toetsT > 120000, m = Math.floor(Date.now() / 60000); document.body.classList.toggle('stilstand', uit); document.body.style.transform = uit ? 'translate(' + [0, 6, 10, 6, 0, -6, -10, -6][m % 8] + 'px,' + [-6, -3, 0, 4, 6, 4, 0, -3][m % 8] + 'px)' : ''; }, 2000); }
     if (!kerst) return;
     if (!$('slinger').firstChild) for (var b = 0; b < 25; b++) { var i = document.createElement('i'), q = (b % 5) / 4; i.style.left = 20 + b * 78 + 'px'; i.style.top = 6 + Math.round(34 * 4 * q * (1 - q)) + 'px'; i.className = 'k' + b % 4; i.style.animationDelay = -(b * 7 % 11) / 3 + 's'; $('slinger').appendChild(i); }
+    if (document.body.classList.contains('spaar1')) return; /* the TV is busy enough */
     for (var n = 0; n < 80; n++) l.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.pow(Math.random(), 2) * 2.6, f: Math.random() * 6.3 });
     (function beeldje(t) {
       feestT = requestAnimationFrame(beeldje); if (document.hidden || !t || t - vorig < 30) return; var d = Math.min(3, (t - vorig) / 33); vorig = t; x.clearRect(0, 0, W, H);
@@ -798,7 +799,7 @@
      'app': fetch and decode ourselves, play through Web Audio. Bypasses the TV's media player and reconnects while the buffer keeps playing.
      'mse': fetch ourselves, the TV decodes.   'tv': the TV's regular player (also for HLS).
      If no engine can play an address, the next address of the same station follows. */
-  var VERSIE = '3.10.5', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
+  var VERSIE = '3.10.6', doel = 5, stalls = 0, vulT, speelSinds = 0, okT, motor = '', stroom = null, soft = null, run = 0;
   var adressen = [], ai = 0, mi = 0, altGehad = false, t0log = 0, logs = [], volume = 1;
   function log(t) { logs.push(((Date.now() - t0log) / 1000).toFixed(1) + 's ' + t); if (logs.length > 60) logs.shift(); }
   function bufSec() { if (soft) return soft.sec(); try { var b = au.buffered; return b.length ? Math.max(0, b.end(b.length - 1) - au.currentTime) : 0; } catch (e) { return 0; } }
@@ -852,6 +853,12 @@
   function opgeven() { stop(); setState('fout'); toast(_('{x} is nu niet bereikbaar', cur.name)); }
   /* never wait long: at most 8 seconds. The station starts with the larger buffer next time */
   function hapering() { stalls++; doel = Math.min(8, doel + 1); log(motor + ' buffer empty'); if (cur) { var b = load('buffers', {}), k = Object.keys(b); if (k.length > 80) delete b[k[0]]; b[cur.id] = doel; save('buffers', b); } }
+
+  /* The sound comes first: when the TV can't keep up, the app stops moving things. 1 = snow, lights and backgrounds, 2 = the record and the reels too */
+  var hikken = 0, spaar = load('spaar', {}); spaar = spaar.v === VERSIE ? spaar.n : 0;
+  function spaarStand() { document.body.classList.toggle('spaar1', spaar > 0); document.body.classList.toggle('spaar2', spaar > 1); }
+  function traag(s) { hikken++; log('TV too busy: ' + Math.round(s * 1000) + ' ms of sound lost'); if (spaar < 2) { spaar++; save('spaar', { v: VERSIE, n: spaar }); spaarStand(); feest(); } }
+  spaarStand(); if (spaar) feest();
 
   function soort(ct) {
     if (/mpegurl|scpls|ogg|html|flac/.test(ct)) throw new Error('type ' + ct);
@@ -1063,12 +1070,12 @@
     function vooruit() { return ctx ? Math.max(0, nextT - ctx.currentTime) : 0; }
     function maakCtx(sr) {
       if (ctx) return; var AC = window.AudioContext || window.webkitAudioContext;
-      try { ctx = new AC({ sampleRate: sr, latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
+      try { ctx = new AC({ sampleRate: sr, latencyHint: .2 }); } catch (e) { ctx = new AC(); } /* a large output buffer, so a busy TV doesn't interrupt the sound */
       ctx.suspend(); gain = ctx.createGain(); gain.gain.value = volume; gain.connect(ctx.destination); nextT = ctx.currentTime + .05;
     }
     function plan(chs, n, sr) {
       if (!n) return; var b = ctx.createBuffer(chs.length, n, sr); chs.forEach(function (c, i) { b.copyToChannel(c, i); });
-      var s = ctx.createBufferSource(); s.buffer = b; s.connect(gain); if (nextT < ctx.currentTime) nextT = ctx.currentTime + .03; s.start(nextT); nextT += n / sr;
+      var s = ctx.createBufferSource(); s.buffer = b; s.connect(gain); if (nextT < ctx.currentTime) nextT = ctx.currentTime + .03; nextT = Math.round(nextT * ctx.sampleRate) / ctx.sampleRate; s.start(nextT); nextT += n / sr; /* whole samples, so pieces join exactly */
     }
     /* titles wait at their place in the stream: p = byte number, t = moment on the audio clock */
     function markeer(eind, lengte, van, tot) { merken.forEach(function (m) { if (m.t == null && m.p < eind) m.t = van + (tot - van) * Math.max(0, Math.min(1, (m.p - eind + lengte) / lengte)); }); }
@@ -1106,7 +1113,7 @@
     function mp3() {
       if (!dec) { var M = window['mpg123-decoder']; if (!M) return fail('decoder'); dec = new M.MPEGDecoder({ enableGapless: false }); dec.ready.then(function () { decOk = true; }, function () { if (leeft()) fail('decoder'); }); }
       if (!decOk) return;
-      for (var n = 0; n < 4 && vooruit() < 12 && qn > 2048; n++) {
+      for (var n = 0, veel = loopt && vooruit() > 4 ? 1 : 4; n < veel && vooruit() < 12 && qn > 2048; n++) {
         var all = plak(q, qn), deel = all.subarray(0, 12288), r; q = all.length > 12288 ? [all.subarray(12288)] : []; qn = all.length - deel.length;
         r = dec.decode(deel); if (!r.samplesDecoded) { if (ctx) markeer(totaal - qn, deel.length, nextT, nextT); continue; } maakCtx(r.sampleRate);
         plan(r.channelData.slice(0, 2), r.samplesDecoded, r.sampleRate); markeer(totaal - qn, deel.length, nextT - r.samplesDecoded / r.sampleRate, nextT);
@@ -1128,6 +1135,13 @@
         bezig = false; if (!leeft()) return; var per = b.length / al.length, o = Math.round(per * skip), chs = []; for (var c = 0; c < Math.min(2, b.numberOfChannels); c++) chs.push(b.getChannelData(c).subarray(o)); plan(chs, b.length - o, b.sampleRate); markeer(eind, lang, nextT - (b.length - o) / b.sampleRate, nextT);
       }, function () { bezig = false; if (leeft()) fail('cannot decode'); });
     }
+    /* Does the TV keep up? If the audio clock falls behind the real clock, the TV skipped a piece of sound. The first seconds don't count. */
+    var kMin = 1e9, kN = 0, kVorig = null, kEerst = true;
+    function klok() {
+      kMin = Math.min(kMin, performance.now() / 1000 - ctx.currentTime); if (++kN < 40) return;
+      if (kEerst) kEerst = false; else { if (kVorig != null && kMin - kVorig > .05 && kMin - kVorig < 3) traag(kMin - kVorig); kVorig = kMin; }
+      kMin = 1e9; kN = 0;
+    }
     function werk() {
       if (!leeft()) return; try { if (kind === 'mp3') mp3(); else if (kind === 'aac') aac(); } catch (e) { return fail('decoder ' + e.message); }
       if (!leeft()) return; var v = vooruit(), nu = Date.now();
@@ -1137,10 +1151,10 @@
       var vroeg = kreeg > 8000 && nu - vroegT > 15000 && soft.sec() < 5;
       if (ab && nu - laatst > (vroeg ? Math.min(8000, Math.max(2500, stilMax * 1.6)) : 8000)) { if (vroeg) vroegT = nu; var x = ab; ab = null; x.abort(); las(true); log(bron + ': silent'); mis = kreeg > 8000 ? 0 : mis + 1; if (mis > 5) return fail('net silent'); verbind(); }
       if (!loopt) {
-        if (v >= doel || v > 1.5 && nu - vulSinds > doel * 1000 + 1500) { loopt = true; resumeT = nu; resumeC = ctx.currentTime; ctx.resume(); speeltNu(); }
+        if (v >= doel || v > 1.5 && nu - vulSinds > doel * 1000 + 1500) { loopt = true; kMin = 1e9; kN = 0; kVorig = null; kEerst = true; resumeT = nu; resumeC = ctx.currentTime; ctx.resume(); speeltNu(); }
         else if (nu - vulSinds > 25000) fail(totaal ? 'too little data' : 'net no data');
       } else {
-        if (resumeT && nu - resumeT > 4000) { if (ctx.currentTime - resumeC < .5) return fail('no sound'); resumeT = 0; }
+        klok(); if (resumeT && nu - resumeT > 4000) { if (ctx.currentTime - resumeC < .5) return fail('no sound'); resumeT = 0; }
         if (v < .2) { loopt = false; vulSinds = nu; ctx.suspend(); hapering(); clearTimeout(okT); rust(true); setState('vullen'); }
       }
     }
@@ -1322,7 +1336,7 @@
   /* No screen saver of our own and no blocking: the TV's setting decides if and when it starts. */
   function tick() {
     $('diag').style.display = state === 'fout' || diagAan ? '' : 'none';
-    if (npOpen) $('diag').textContent = (want ? 'Buffer ' + Math.round(bufSec()) + ' s, dropouts: ' + stalls + ', player: ' + motor + (motor === 'tv' ? '' : '/' + bron) + ', ' : '') + 'screen ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + 'x' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + ', version ' + VERSIE + (want ? '\nSong: ' + (nummer ? nummer.a + ' / ' + nummer.t : 'not sent by the station') + ', cover: ' + (hoesAan ? hoesInfo || 'none' : 'off') : '') + (logs.length && (state === 'fout' || logs.length > 2) ? '\n' + logs.slice(-7).join('\n') : '');
+    if (npOpen) $('diag').textContent = (want ? 'Buffer ' + Math.round(bufSec()) + ' s, dropouts: ' + stalls + ', TV too busy: ' + hikken + ', player: ' + motor + (motor === 'tv' ? '' : '/' + bron) + ', ' : '') + 'screen ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + 'x' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + ', version ' + VERSIE + (want ? '\nSong: ' + (nummer ? nummer.a + ' / ' + nummer.t : 'not sent by the station') + ', cover: ' + (hoesAan ? hoesInfo || 'none' : 'off') : '') + (logs.length && (state === 'fout' || logs.length > 2) ? '\n' + logs.slice(-7).join('\n') : '');
     var d = new Date(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     if (tick.t !== t) { tick.t = t; [].forEach.call(document.querySelectorAll('.clk'), function (e) { e.textContent = t; });
       if (sleepEnd) paintPlayer(); }

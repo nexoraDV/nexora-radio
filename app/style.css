@@ -315,3 +315,7 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .st-bios.thuis .tile .tn{margin-top:10px;font-size:23px;line-height:28px}.st-bios.thuis .tile .ts{font-size:19px;line-height:24px}
 .st-bios.thuis .tile.foc .tn,.st-bios.thuis .tile.foc .ts{transform:translateY(3px)}
 #waas{background:linear-gradient(90deg,#05070c 33%,rgba(5,7,12,.93) 41%,rgba(5,7,12,.72) 52%,rgba(5,7,12,.36) 66%,rgba(5,7,12,.1) 82%,rgba(5,7,12,0)),linear-gradient(0deg,#05070c 1%,rgba(5,7,12,.8) 11%,rgba(5,7,12,.38) 23%,rgba(5,7,12,0) 38%),linear-gradient(180deg,rgba(5,7,12,.86),rgba(5,7,12,.62) 9%,rgba(5,7,12,0) 21%)}
+
+/* less work for the TV: the background stands still behind a turning record, and everything does when the TV can't keep up */
+.st-vinyl .bg,.spaar1 .bg,.spaar1 .eq i,.spaar1 #slinger i{animation:none}.spaar1 .eq i:nth-child(2){transform:scaleY(.6)}.spaar1 .eq i:nth-child(4){transform:scaleY(.45)}
+.spaar2 #plaat .hoes,.spaar2 .spoel{animation-play-state:paused!important}
