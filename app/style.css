@@ -193,8 +193,6 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .st-vinyl .kn.foc,.st-vinyl .pill.foc,.st-vinyl .regel.foc,.st-vinyl .licht.foc{background:#ffd9a8;color:#2a160b}.st-vinyl .tile:before{border-color:#ffd9a8}.st-vinyl #pVak{background:#3a2418}
 .st-vinyl.thuis .art{border-radius:12px}.st-vinyl.thuis .tile:before{border-radius:20px}
 #pKnoppen{flex-wrap:wrap}#pKnoppen .pill{margin-bottom:14px}
-#feest,#slinger{display:none;position:absolute;left:0;top:0;pointer-events:none}#feest{width:1920px;height:1080px}
-.kerst #feest,.kerst #slinger{display:block}
 .st-oled .bg{display:none}
 .st-oled,.st-oled body{background:#000}.st-oled .gloed,.st-oled .hoes:after{display:none}
 .st-oled .hoes .art,.st-oled .hoes .alb,.st-oled .tile .art,.st-oled .flag,.st-oled .tile.foc .art,.st-oled .tile.foc .flag{box-shadow:none}
@@ -204,12 +202,6 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .st-oled .kn.foc,.st-oled .pill.foc,.st-oled .regel.foc,.st-oled #mini.foc{background:#d8d8d8;color:#000;box-shadow:none}.st-oled .tile:before{border-color:#d8d8d8}
 .st-oled #pop{background:rgba(0,0,0,.86)}.st-oled #pVak{background:#0d0d0d;box-shadow:inset 0 0 0 1.5px #2b2b2b}.st-oled #toast{background:#d8d8d8}
 .st-oled body{transition:opacity 2s,transform 2s}.st-oled body.stilstand{opacity:.42}
-#slinger{width:1920px;height:60px}#slinger:before{content:"";position:absolute;left:0;top:0;width:1960px;height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='44'%3E%3Cpath d='M0 2Q195 78 390 2' fill='none' stroke='%23071812' stroke-width='4'/%3E%3C/svg%3E") 20px 0 repeat-x}
-#slinger i{position:absolute;width:17px;height:25px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;animation:lampje 3.6s ease-in-out infinite}#slinger .k0{background:#ff5a4a;color:#ff5a4a}#slinger .k1{background:#ffd166;color:#ffd166}#slinger .k2{background:#6fe3a1;color:#6fe3a1}#slinger .k3{background:#7cc4ff;color:#7cc4ff}#slinger i{box-shadow:0 0 22px 3px currentColor}
-@keyframes lampje{0%,100%{opacity:1}50%{opacity:.38}}
-#slinger{z-index:3}
-.kerst .hoes:before{content:"";position:absolute;z-index:3;left:-62px;top:-84px;width:190px;height:162px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 170'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%23f04a4a'/%3E%3Cstop offset='1' stop-color='%23a5121f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M22 124C30 62 70 14 122 14c34 0 52 26 58 62-18-14-30-16-40-12 10 18 16 38 18 60z' fill='url(%23a)'/%3E%3Cpath d='M140 64c-8 4-14 12-16 24' stroke='%237d0c17' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Crect x='8' y='112' width='166' height='42' rx='21' fill='%23fff'/%3E%3Cpath d='M22 144q68 12 138-2' stroke='%23d9dfe8' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='180' cy='86' r='19' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-17deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
-.kerst #now .hoes:before{left:-74px;top:-100px;width:226px;height:192px}.st-vinyl .kerst .hoes:before{display:none}.st-oled body.kerst.stilstand #slinger i{animation:none}
 #zwart{display:none;position:absolute;left:-40px;top:-40px;width:2000px;height:1160px;background:#000;z-index:99}#zwart.aan{display:block}
 .tile.land .flag{box-shadow:none}.tile.land.foc .flag{box-shadow:0 22px 44px rgba(0,0,0,.45)}
 .row{contain:layout style}
@@ -268,7 +260,6 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .st-poster #pVak{background:#17141f}
 .st-poster #now .hoes{width:600px;height:600px;margin-right:30px;transform:rotate(2.5deg)}.st-poster #now .blok{flex-direction:row-reverse}.st-poster #now .inf{margin:0 110px 0 0}
 .st-poster #now .tt{font-size:116px;line-height:112px;max-height:224px}.st-poster #now .lang .tt{font-size:80px;line-height:82px;max-height:246px}
-.kerst .st-poster .hoes:before{z-index:3}
 .st-cassette.st-vinyl body,.st-cassette.st-vinyl #plaat{background:#10131b radial-gradient(1200px 900px at 460px 540px,#232b3f,#141824 62%,#0d1017)}
 .st-cassette #plaat .schijf,.st-cassette #plaat .arm,.st-cassette #plaat .pin,.st-cassette #plaat .draaipunt{display:none}
 .st-cassette .kast{display:block;position:absolute;left:60px;top:240px;width:890px;height:600px;border-radius:36px;background:linear-gradient(#3a4157,#242a3b);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16),0 50px 110px rgba(0,0,0,.6)}
@@ -282,7 +273,6 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 .venstertje:after{content:"";position:absolute;left:170px;top:50px;width:140px;height:64px;border-radius:8px;background:#4a2f22;box-shadow:inset 0 0 0 3px rgba(255,255,255,.14)}
 .spoel{position:absolute;top:22px;width:120px;height:120px;transform-origin:50% 50%;animation:plaat 4s linear infinite paused;will-change:transform}.spoel.l{left:24px}.spoel.r{right:24px}
 #plaat.draait .spoel{animation-play-state:running}
-.st-cassette .kerst .hoes:before{display:none}
 .st-cassette .kn.foc,.st-cassette .pill.foc,.st-cassette .regel.foc,.st-cassette .licht.foc,.st-cassette .pill.foc.sel,.st-cassette .groep .kn.foc{background:#ff8a3d;color:#1c0d02}.st-cassette .regel.foc .rw{color:#3a1c05}.st-cassette .tile:before{border-color:#ff8a3d}
 .st-cassette.st-vinyl #tabs{background:rgba(10,12,18,.72)}.st-cassette .ar{color:#ffc79f}.st-cassette #pVak{background:#20273a}
 .st-poster .row .lang .tt{font-size:66px;line-height:68px;max-height:204px;margin-top:14px}.st-poster .row .lang .ar{font-size:34px;line-height:42px;margin-top:8px}.st-poster .row .lang .kns{margin-top:18px}
@@ -317,5 +307,5 @@ body.np #body,body.np #top,body.np #msg{opacity:0;pointer-events:none}
 #waas{background:linear-gradient(90deg,#05070c 33%,rgba(5,7,12,.93) 41%,rgba(5,7,12,.72) 52%,rgba(5,7,12,.36) 66%,rgba(5,7,12,.1) 82%,rgba(5,7,12,0)),linear-gradient(0deg,#05070c 1%,rgba(5,7,12,.8) 11%,rgba(5,7,12,.38) 23%,rgba(5,7,12,0) 38%),linear-gradient(180deg,rgba(5,7,12,.86),rgba(5,7,12,.62) 9%,rgba(5,7,12,0) 21%)}
 
 /* less work for the TV: the background stands still behind a turning record, and everything does when the TV can't keep up */
-.st-vinyl .bg,.spaar1 .bg,.spaar1 .eq i,.spaar1 #slinger i{animation:none}.spaar1 .eq i:nth-child(2){transform:scaleY(.6)}.spaar1 .eq i:nth-child(4){transform:scaleY(.45)}
+.st-vinyl .bg,.spaar1 .bg,.spaar1 .eq i{animation:none}.spaar1 .eq i:nth-child(2){transform:scaleY(.6)}.spaar1 .eq i:nth-child(4){transform:scaleY(.45)}
 .spaar2 #plaat .hoes,.spaar2 .spoel{animation-play-state:paused!important}

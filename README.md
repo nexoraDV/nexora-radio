@@ -4,7 +4,7 @@
 
 <p align="center">Internet radio for LG webOS TVs. Browse stations from every country, see what's playing, and control everything with the remote.</p>
 
-<p align="center"><a href="https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.10.6_all.ipk"><b>Download version 3.10.6 (.ipk)</b></a></p>
+<p align="center"><a href="https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.10.7_all.ipk"><b>Download version 3.10.7 (.ipk)</b></a></p>
 
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
@@ -29,7 +29,7 @@
 
 ## Install
 
-**[Download Nexora Radio 3.10.6 (.ipk)](../../raw/main/release/com.nexora.radio_3.10.6_all.ipk)** (public beta)
+**[Download Nexora Radio 3.10.7 (.ipk)](../../raw/main/release/com.nexora.radio_3.10.7_all.ipk)** (public beta)
 
 All versions are on the [releases page](../../releases).
 
@@ -92,7 +92,7 @@ Do not install the Developer Mode app on a rooted TV. The easiest way is [webOS 
 You can also copy the `.ipk` to the TV's `/tmp` yourself and run this on the TV:
 
 ```sh
-luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.10.6_all.ipk","subscribe":true}'
+luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/com.nexora.radio_3.10.7_all.ipk","subscribe":true}'
 ```
 
 ### iPhone or Android over SSH
@@ -109,7 +109,7 @@ You need a rooted TV with Homebrew Channel, and your phone on the same network.
 4. Download the app to your phone and copy it to the TV:
 
 ```sh
-curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.10.6_all.ipk
+curl -L -o radio.ipk https://github.com/nexoraDV/nexora-radio/raw/main/release/com.nexora.radio_3.10.7_all.ipk
 scp radio.ipk root@TV_IP:/tmp/radio.ipk
 ```
 
@@ -157,7 +157,6 @@ If `scp` fails with an `sftp-server` or `subsystem` error, use `scp -O` instead.
 - Sharp text and covers on TVs that render apps at 4K
 - Sleep timer (15 to 90 minutes)
 - Six styles to choose from: Glass, Cinema, Vinyl (the cover as a spinning picture disc), OLED (true black, dims when you leave it alone), Poster and Cassette
-- Christmas decorations you can switch on and off in any style: lights, snow and a hat on the cover
 - QR code for every song: scan it to find the song in Spotify, Apple Music or YouTube Music
 - Put your favorites in your own order
 - Add your own station with a stream address
@@ -177,8 +176,6 @@ If `scp` fails with an `sftp-server` or `subsystem` error, use `scp -O` instead.
 | ![Vinyl](screenshots/vinyl.png) | ![OLED](screenshots/oled.png) |
 | **Poster** | **Cassette** |
 | ![Poster](screenshots/poster.png) | ![Cassette](screenshots/cassette.png) |
-| **Christmas decorations** | |
-| ![Christmas](screenshots/christmas.png) | |
 
 | Songs | Countries |
 |---|---|
@@ -269,7 +266,7 @@ The package appears in `release/`. `app/` is the TV app, `service/` is the backg
 ### Publish an update
 
 1. Change the version in `app/appinfo.json`, `service/package.json` and `VERSIE` in `app/app.js`, and in the install commands in this README. Then build.
-2. On GitHub, create a release with the tag `v` plus that version, for example `v3.10.6`.
+2. On GitHub, create a release with the tag `v` plus that version, for example `v3.10.7`.
 3. Attach the `.ipk` and describe what's new. That text appears in the app's pop-up.
 4. `homebrew.json`, the repository for Homebrew Channel, follows by itself (see `.github/workflows/homebrew.yml`).
 
